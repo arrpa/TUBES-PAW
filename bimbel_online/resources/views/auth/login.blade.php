@@ -7,7 +7,7 @@
     <section class="login-brand">
         <a class="brand" href="{{ route('login') }}">
             <span class="brand-mark" aria-hidden="true"></span>
-            Bimbel Online
+            Bimbel Haliza
         </a>
         <div class="login-brand-text">
             <h1>Belajar lebih terarah, dari mana saja.</h1>

@@ -1,7 +1,7 @@
 <header class="navbar">
     <a class="brand" href="{{ route('dashboard') }}">
         <span class="brand-mark" aria-hidden="true"></span>
-        Bimbel Online
+        Bimbel Haliza
     </a>
 
     <nav class="nav-links" aria-label="Menu utama">
