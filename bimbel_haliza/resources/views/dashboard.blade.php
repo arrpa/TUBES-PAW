@@ -14,7 +14,7 @@
         <section class="promo-grid" aria-label="Promo">
             @foreach ($promos as $promo)
                 <figure class="promo">
-                    <img src="{{ asset('images/' . $promo['file']) }}" alt="{{ $promo['alt'] }}">
+                    <img src="{{ asset('img/' . $promo['file']) }}" alt="{{ $promo['alt'] }}">
                 </figure>
             @endforeach
         </section>

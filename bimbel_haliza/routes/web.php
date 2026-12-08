@@ -20,10 +20,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', function () {
         // Ganti 'file' dengan nama gambar di public/images
         $promos = [
-            ['file' => 'promo-1.jpg', 'alt' => 'Promo 1'],
-            ['file' => 'promo-2.jpg', 'alt' => 'Promo 2'],
-            ['file' => 'promo-3.jpg', 'alt' => 'Promo 3'],
-            ['file' => 'promo-4.jpg', 'alt' => 'Promo 4'],
+            ['file' => 'img1.png', 'alt' => 'Promo 1'],
+            ['file' => 'img2.png', 'alt' => 'Promo 2'],
+            ['file' => 'img3.png', 'alt' => 'Promo 3'],
+            ['file' => 'img4.png', 'alt' => 'Promo 4'],
         ];
 
         return view('dashboard', ['promos' => $promos]);
