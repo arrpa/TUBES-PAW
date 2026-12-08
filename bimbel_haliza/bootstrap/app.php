@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Middleware\EnsureLoggedIn;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,9 +11,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        $middleware->alias([
-            'login.required' => EnsureLoggedIn::class,
-        ]);
+        // User yang sudah login diarahkan ke dashboard (halaman login/register)
+        $middleware->redirectUsersTo('/dashboard');
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

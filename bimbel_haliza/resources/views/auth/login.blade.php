@@ -38,7 +38,9 @@
 
             <button class="btn" type="submit">Masuk</button>
 
-            <p class="hint">Akun contoh: admin / admin123</p>
+            <p class="auth-switch">Belum punya akun? <a href="{{ route('register') }}">Daftar</a></p>
+
+            <p class="hint">Akun demo: pemilik / pemilik123, guru / guru123, murid / murid123</p>
         </form>
     </main>
 </div>

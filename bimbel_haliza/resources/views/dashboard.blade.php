@@ -7,8 +7,8 @@
 
     <main class="page">
         <header class="page-head">
-            <h1>Halo, {{ session('user.name') }}</h1>
-            <p>Promo yang sedang berjalan di Bimbel Online.</p>
+            <h1>Halo, {{ auth()->user()->name }}</h1>
+            <p>Promo yang sedang berjalan di Bimbel Haliza.</p>
         </header>
 
         <section class="promo-grid" aria-label="Promo">
