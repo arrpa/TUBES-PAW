@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="800" height="420" role="img" aria-label="Promo Juara Kelas SD Matematika dan IPA">
+  <defs>
+    <linearGradient id="bg2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE45E"/>
+      <stop offset="100%" stop-color="#FFC300"/>
+    </linearGradient>
+    <linearGradient id="cardBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E96FC"/>
+      <stop offset="100%" stop-color="#0B5ED7"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="420" rx="28" fill="url(#bg2)"/>
+  <!-- Playful patterns -->
+  <circle cx="720" cy="340" r="130" fill="#1692E6" opacity="0.18"/>
+  <circle cx="680" cy="70" r="78" fill="#FFFFFF" opacity="0.35"/>
+  <circle cx="110" cy="390" r="85" fill="#FF9F1C" opacity="0.24"/>
+
+  <!-- Pill badge -->
+  <rect x="44" y="42" width="188" height="38" rx="19" fill="#11325E"/>
+  <text x="138" y="67" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Segoe UI', sans-serif" font-size="16" font-weight="800" fill="#FFE75E">KELAS SD (1 - 6)</text>
+
+  <!-- Copy -->
+  <text x="44" y="136" font-family="'Fredoka', 'Plus Jakarta Sans', 'Segoe UI', sans-serif" font-size="44" font-weight="700" fill="#11325E">Jago Matematika,</text>
+  <text x="44" y="186" font-family="'Fredoka', 'Plus Jakarta Sans', 'Segoe UI', sans-serif" font-size="44" font-weight="700" fill="#0D6BC2">IPA &amp; B. Inggris!</text>
+  <text x="44" y="232" font-family="'Plus Jakarta Sans', 'Segoe UI', sans-serif" font-size="19" font-weight="600" fill="#2B4263">Bimbingan PR harian + latihan soal seru</text>
+  <text x="44" y="258" font-family="'Plus Jakarta Sans', 'Segoe UI', sans-serif" font-size="19" font-weight="600" fill="#2B4263">biar makin percaya diri di sekolah.</text>
+
+  <!-- CTA badge -->
+  <rect x="44" y="294" width="268" height="62" rx="18" fill="url(#cardBlue)"/>
+  <text x="66" y="322" font-family="'Plus Jakarta Sans', 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#FFE75E">PAKET SEMESTER HEMAT</text>
+  <text x="66" y="346" font-family="'Fredoka', 'Plus Jakarta Sans', sans-serif" font-size="23" font-weight="700" fill="#FFFFFF">BONUS 500+ BANK SOAL</text>
+
+  <!-- Notebook + Math/Science Illustration -->
+  <g transform="translate(508, 95)">
+    <!-- Open Book -->
+    <rect x="26" y="88" width="212" height="162" rx="22" fill="#FFFFFF" stroke="#11325E" stroke-width="5"/>
+    <rect x="42" y="106" width="84" height="126" rx="12" fill="#EBF6FF"/>
+    <rect x="138" y="106" width="84" height="126" rx="12" fill="#FFF8D6"/>
+    <line x1="132" y1="88" x2="132" y2="250" stroke="#11325E" stroke-width="4"/>
+
+    <!-- Math symbols on left page -->
+    <text x="84" y="156" text-anchor="middle" font-family="'Fredoka', sans-serif" font-size="30" font-weight="700" fill="#0F7AD1">2+3=5</text>
+    <rect x="56" y="176" width="56" height="10" rx="5" fill="#90CAF9"/>
+    <rect x="56" y="196" width="42" height="10" rx="5" fill="#90CAF9"/>
+
+    <!-- Star & Check on right page -->
+    <polygon points="180,126 187,142 204,143 191,154 195,171 180,162 165,171 169,154 156,143 173,142" fill="#FFB703"/>
+    <rect x="154" y="186" width="52" height="10" rx="5" fill="#FFD93D"/>
+    <rect x="160" y="204" width="40" height="10" rx="5" fill="#FFD93D"/>
+
+    <!-- Floating Pencil -->
+    <g transform="translate(168, 12) rotate(24)">
+      <rect x="0" y="18" width="28" height="72" rx="6" fill="#FF6B6B" stroke="#11325E" stroke-width="4"/>
+      <rect x="0" y="6" width="28" height="16" rx="5" fill="#2EC4B6" stroke="#11325E" stroke-width="4"/>
+      <polygon points="0,90 28,90 14,114" fill="#FFE75E" stroke="#11325E" stroke-width="4" stroke-linejoin="round"/>
+      <polygon points="10,106 18,106 14,114" fill="#11325E"/>
+    </g>
+
+    <!-- Floating Badge -->
+    <circle cx="44" cy="56" r="32" fill="#2EC4B6" stroke="#FFFFFF" stroke-width="5"/>
+    <text x="44" y="65" text-anchor="middle" font-family="'Fredoka', sans-serif" font-size="24" font-weight="700" fill="#FFFFFF">A+</text>
+  </g>
+</svg>
