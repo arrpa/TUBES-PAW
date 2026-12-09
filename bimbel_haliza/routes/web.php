@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -18,14 +19,16 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     Route::get('/dashboard', function () {
-        // Ganti 'file' dengan nama gambar di public/images
+        // Gambar promo diletakkan di public/img
         $promos = [
-            ['file' => 'img1.png', 'alt' => 'Promo 1'],
-            ['file' => 'img2.png', 'alt' => 'Promo 2'],
-            ['file' => 'img3.png', 'alt' => 'Promo 3'],
-            ['file' => 'img4.png', 'alt' => 'Promo 4'],
+            ['file' => 'img1.png', 'alt' => 'Promo 1', 'title' => 'Promo 1', 'level' => 'all', 'level_label' => 'Semua Jenjang'],
+            ['file' => 'img2.png', 'alt' => 'Promo 2', 'title' => 'Promo 2', 'level' => 'all', 'level_label' => 'Semua Jenjang'],
+            ['file' => 'img3.png', 'alt' => 'Promo 3', 'title' => 'Promo 3', 'level' => 'all', 'level_label' => 'Semua Jenjang'],
+            ['file' => 'img4.png', 'alt' => 'Promo 4', 'title' => 'Promo 4', 'level' => 'all', 'level_label' => 'Semua Jenjang'],
         ];
 
         return view('dashboard', ['promos' => $promos]);
     })->name('dashboard');
+
+    Route::resource('users', UserController::class)->only(['index', 'store', 'update', 'destroy']);
 });
