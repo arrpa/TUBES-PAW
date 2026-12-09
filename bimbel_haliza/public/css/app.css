@@ -374,6 +374,32 @@ button { font: inherit; cursor: pointer; }
 .chip-sd { background: #E4F7F5; color: #0B7A6B; }
 .chip-smp { background: #FFE9E9; color: #A61E1E; }
 
+/* Highlight jadwal terdekat */
+.next-class {
+    position: relative; overflow: hidden;
+    background: linear-gradient(135deg, var(--navy) 0%, var(--blue-dark) 100%);
+    color: #fff; border-radius: var(--radius-lg);
+    padding: 22px 26px; margin-bottom: 24px;
+}
+.next-class-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.next-class-label {
+    background: var(--yellow); color: var(--navy);
+    font-size: .76rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase;
+    padding: 4px 12px; border-radius: 999px;
+}
+.next-class-hint { font-size: .8rem; font-weight: 600; color: rgba(255,255,255,.75); }
+.next-class-body { display: grid; grid-template-columns: 120px 1fr; gap: 20px; align-items: center; }
+.next-class-time {
+    display: flex; flex-direction: column;
+    border-right: 1px dashed rgba(255,255,255,.35); padding-right: 16px;
+}
+.next-class-time strong { font-family: 'Fredoka', sans-serif; font-size: 1.5rem; color: #fff; }
+.next-class-time span { font-size: .78rem; font-weight: 600; color: rgba(255,255,255,.75); }
+.next-class-info h2 { color: #fff; font-size: 1.35rem; }
+.next-class-day { font-weight: 700; color: rgba(255,255,255,.9); }
+.next-class .schedule-meta { color: rgba(255,255,255,.85); }
+.next-class .schedule-note { color: rgba(255,255,255,.8); }
+
 .schedule-actions { display: flex; align-items: center; gap: 8px; }
 .schedule-actions form { margin: 0; }
 .btn-mini {
@@ -448,6 +474,11 @@ button { font: inherit; cursor: pointer; }
     .schedule-time {
         flex-direction: row; align-items: baseline; gap: 8px;
         border-right: 0; border-bottom: 1px dashed var(--line); padding: 0 0 8px;
+    }
+    .next-class-body { grid-template-columns: 1fr; gap: 12px; }
+    .next-class-time {
+        flex-direction: row; align-items: baseline; gap: 8px;
+        border-right: 0; border-bottom: 1px dashed rgba(255,255,255,.35); padding: 0 0 8px;
     }
     .form-grid { grid-template-columns: 1fr; }
     .form-card { padding: 22px 18px; }
