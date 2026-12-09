@@ -15,10 +15,27 @@ class UserController extends Controller
         }
     }
 
+    /**
+     * Status pembayaran hanya berlaku untuk murid.
+     * Untuk pemilik dan guru, nilainya selalu dikembalikan ke default.
+     */
+    private function statusFor(string $role, ?string $status): string
+    {
+        return $role === 'murid' && $status === 'lunas' ? 'lunas' : 'belum_lunas';
+    }
+
     public function index()
     {
         $this->authorizeOwner();
-        $users = User::latest()->get();
+
+        // Urutan: pemilik, guru, murid; di dalam peran diurutkan berdasarkan nama.
+        // Diurutkan lewat collection supaya jalan di MySQL maupun SQLite.
+        $order = ['pemilik' => 0, 'guru' => 1, 'murid' => 2];
+
+        $users = User::orderBy('name')
+            ->get()
+            ->sortBy(fn (User $user) => $order[$user->role] ?? 3)
+            ->values();
 
         return view('users.index', compact('users'));
     }
@@ -32,6 +49,7 @@ class UserController extends Controller
             'username' => 'required|string|max:255|unique:users,username',
             'email' => 'required|email|unique:users,email',
             'role' => 'required|in:pemilik,guru,murid',
+            'status_pembayaran' => 'nullable|in:belum_lunas,lunas',
             'password' => 'required|string|min:6',
         ]);
 
@@ -40,6 +58,7 @@ class UserController extends Controller
             'username' => $validated['username'],
             'email' => $validated['email'],
             'role' => $validated['role'],
+            'status_pembayaran' => $this->statusFor($validated['role'], $validated['status_pembayaran'] ?? null),
             'password' => Hash::make($validated['password']),
         ]);
 
@@ -55,14 +74,22 @@ class UserController extends Controller
             'username' => 'required|string|max:255|unique:users,username,' . $user->id,
             'email' => 'required|email|unique:users,email,' . $user->id,
             'role' => 'required|in:pemilik,guru,murid',
+            'status_pembayaran' => 'nullable|in:belum_lunas,lunas',
             'password' => 'nullable|string|min:6',
         ]);
+
+        // Pemilik tidak boleh menurunkan perannya sendiri, supaya tidak terkunci dari halaman ini.
+        if ($user->id === auth()->id() && $validated['role'] !== 'pemilik') {
+            return redirect()->route('users.index')
+                ->with('error', 'Peran akun yang sedang login tidak bisa diubah.');
+        }
 
         $data = [
             'name' => $validated['name'],
             'username' => $validated['username'],
             'email' => $validated['email'],
             'role' => $validated['role'],
+            'status_pembayaran' => $this->statusFor($validated['role'], $validated['status_pembayaran'] ?? null),
         ];
 
         if (!empty($validated['password'])) {
