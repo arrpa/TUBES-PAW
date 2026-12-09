@@ -6,6 +6,7 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -93,6 +94,14 @@ class User extends Authenticatable
     public function canManageSchedules(): bool
     {
         return $this->isPemilik() || $this->isGuru();
+    }
+
+    /**
+     * Profil murid (menyimpan jenjang) untuk user dengan peran murid.
+     */
+    public function murid(): HasOne
+    {
+        return $this->hasOne(Murid::class);
     }
 
     /**

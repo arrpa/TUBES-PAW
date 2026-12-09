@@ -202,6 +202,12 @@ button { font: inherit; cursor: pointer; }
 .dash-hero h1 { color: #fff; font-size: clamp(1.8rem, 3.4vw, 2.5rem); position: relative; }
 .dash-hero p { max-width: 34rem; margin-top: 10px; color: rgba(255,255,255,.9); position: relative; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; position: relative; }
+.hero-chip {
+    display: inline-block; position: relative; margin-top: 16px;
+    background: rgba(255,255,255,.18); color: #fff;
+    border: 1px solid rgba(255,255,255,.35);
+    padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: .85rem;
+}
 
 .stats {
     display: grid; grid-template-columns: repeat(4, 1fr);

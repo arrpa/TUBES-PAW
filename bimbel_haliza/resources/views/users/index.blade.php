@@ -11,7 +11,7 @@
             <div>
                 <span class="eyebrow">Pemilik</span>
                 <h1>Data Pengguna</h1>
-                <p>Kelola akun pemilik, guru, murid, serta status pembayaran Bimbel Haliza.</p>
+                <p>Kelola akun pemilik, guru, murid, jenjang, serta status pembayaran Bimbel Haliza.</p>
             </div>
         </header>
 
@@ -48,6 +48,12 @@
                     <option value="belum_lunas">Belum lunas (murid)</option>
                     <option value="lunas" @selected(old('status_pembayaran') === 'lunas')>Lunas</option>
                 </select>
+                <select name="jenjang" class="ctrl">
+                    <option value="">Jenjang (murid)</option>
+                    @foreach ($jenjangOptions as $key => $label)
+                        <option value="{{ $key }}" @selected(old('jenjang') === $key)>{{ $label }}</option>
+                    @endforeach
+                </select>
                 <input type="password" name="password" class="ctrl" placeholder="Password (min. 6 karakter)" required>
                 <button type="submit" class="btn btn-primary">Tambah</button>
             </form>
@@ -65,6 +71,7 @@
                             <th>Email</th>
                             <th>Peran</th>
                             <th>Pembayaran</th>
+                            <th>Jenjang</th>
                             <th>Ubah &amp; hapus</th>
                         </tr>
                     </thead>
@@ -88,6 +95,13 @@
                                     @endif
                                 </td>
                                 <td>
+                                    @if ($user->role === 'murid')
+                                        {{ $user->murid?->jenjang_label ?? '-' }}
+                                    @else
+                                        <span class="dash">-</span>
+                                    @endif
+                                </td>
+                                <td>
                                     <form id="edit-{{ $user->id }}" action="{{ route('users.update', $user) }}" method="POST">
                                         @csrf
                                         @method('PUT')
@@ -103,6 +117,12 @@
                                             <select name="status_pembayaran" class="ctrl" aria-label="Status pembayaran">
                                                 <option value="belum_lunas" @selected($user->status_pembayaran === 'belum_lunas')>Belum lunas</option>
                                                 <option value="lunas" @selected($user->status_pembayaran === 'lunas')>Lunas</option>
+                                            </select>
+                                            <select name="jenjang" class="ctrl" aria-label="Jenjang">
+                                                <option value="">Jenjang</option>
+                                                @foreach ($jenjangOptions as $key => $label)
+                                                    <option value="{{ $key }}" @selected($user->murid?->jenjang === $key)>{{ $label }}</option>
+                                                @endforeach
                                             </select>
                                             <input type="password" name="password" class="ctrl" placeholder="Password baru (opsional)" aria-label="Password baru">
                                         </div>

@@ -34,6 +34,20 @@ class UserSeeder extends Seeder
                 'password' => 'murid123',
                 'role' => 'murid',
             ],
+            [
+                'name' => 'Murid SD',
+                'username' => 'murid_sd',
+                'email' => 'muridsd@bimbelhaliza.test',
+                'password' => 'muridsd123',
+                'role' => 'murid',
+            ],
+            [
+                'name' => 'Murid SMP',
+                'username' => 'murid_smp',
+                'email' => 'muridsmp@bimbelhaliza.test',
+                'password' => 'muridsmp123',
+                'role' => 'murid',
+            ],
         ];
 
         foreach ($users as $user) {

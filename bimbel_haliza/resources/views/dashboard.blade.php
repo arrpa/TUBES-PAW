@@ -11,6 +11,9 @@
             <span class="side-sun" aria-hidden="true"></span>
             <h1>Halo, {{ auth()->user()->name }}! 🌟</h1>
             <p>Selamat datang di Bimbel Haliza. Pilih jenjang belajarmu dan cek promo bulan ini.</p>
+            @if (auth()->user()->role === 'murid' && auth()->user()->murid)
+                <span class="hero-chip">Jenjang: {{ auth()->user()->murid->jenjang_label }}</span>
+            @endif
             <div class="hero-actions">
                 <a href="#promo" class="btn btn-yellow">Lihat promo</a>
                 <a href="#jenjang" class="btn btn-ghost">Pilih jenjang</a>
