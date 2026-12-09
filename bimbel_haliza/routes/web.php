@@ -1,7 +1,11 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+<<<<<<< HEAD
 use App\Http\Controllers\UserController;
+=======
+use App\Http\Controllers\ScheduleController;
+>>>>>>> 8675ca74c218872730caea1cc835cb495a1719aa
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -30,5 +34,20 @@ Route::middleware('auth')->group(function () {
         return view('dashboard', ['promos' => $promos]);
     })->name('dashboard');
 
+<<<<<<< HEAD
     Route::resource('users', UserController::class)->only(['index', 'store', 'update', 'destroy']);
 });
+=======
+    // Jadwal: semua peran boleh melihat
+    Route::get('/jadwal', [ScheduleController::class, 'index'])->name('schedules.index');
+
+    // Jadwal: hanya guru & pemilik yang boleh menambah, mengubah, menghapus
+    Route::middleware('role:guru,pemilik')->group(function () {
+        Route::get('/jadwal/tambah', [ScheduleController::class, 'create'])->name('schedules.create');
+        Route::post('/jadwal', [ScheduleController::class, 'store'])->name('schedules.store');
+        Route::get('/jadwal/{schedule}/edit', [ScheduleController::class, 'edit'])->name('schedules.edit');
+        Route::put('/jadwal/{schedule}', [ScheduleController::class, 'update'])->name('schedules.update');
+        Route::delete('/jadwal/{schedule}', [ScheduleController::class, 'destroy'])->name('schedules.destroy');
+    });
+});
+>>>>>>> 8675ca74c218872730caea1cc835cb495a1719aa

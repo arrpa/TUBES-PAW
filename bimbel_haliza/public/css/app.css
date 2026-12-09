@@ -452,6 +452,7 @@ button { font: inherit; cursor: pointer; }
     .form-grid { grid-template-columns: 1fr; }
     .form-card { padding: 22px 18px; }
 }
+<<<<<<< HEAD
 
 /* ---------- Halaman Data Pengguna ---------- */
 .card {
@@ -502,3 +503,5 @@ button { font: inherit; cursor: pointer; }
 @media (max-width: 760px) {
     .card { padding: 20px 18px; }
 }
+=======
+>>>>>>> 8675ca74c218872730caea1cc835cb495a1719aa
