@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\ScheduleController;
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +31,12 @@ Route::middleware('auth')->group(function () {
         return view('dashboard', ['promos' => $promos]);
     })->name('dashboard');
 
+<<<<<<< HEAD
+
+=======
+>>>>>>> 3122256c15bb08543f572c99f9abdf87424c43e9
+    Route::resource('users', UserController::class)->only(['index', 'store', 'update', 'destroy']);
+});
     // Jadwal: semua peran boleh melihat
     Route::get('/jadwal', [ScheduleController::class, 'index'])->name('schedules.index');
 
@@ -40,5 +47,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/jadwal/{schedule}/edit', [ScheduleController::class, 'edit'])->name('schedules.edit');
         Route::put('/jadwal/{schedule}', [ScheduleController::class, 'update'])->name('schedules.update');
         Route::delete('/jadwal/{schedule}', [ScheduleController::class, 'destroy'])->name('schedules.destroy');
+<<<<<<< HEAD
     });
-});
+
+=======
+    });
+>>>>>>> 3122256c15bb08543f572c99f9abdf87424c43e9

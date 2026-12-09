@@ -483,3 +483,56 @@ button { font: inherit; cursor: pointer; }
     .form-grid { grid-template-columns: 1fr; }
     .form-card { padding: 22px 18px; }
 }
+<<<<<<< HEAD
+
+/* ---------- Halaman Data Pengguna ---------- */
+.card {
+    background: var(--paper); border: 1px solid var(--line);
+    border-radius: var(--radius-lg); padding: 24px 26px; margin-bottom: 22px;
+}
+.card h2 { font-size: 1.3rem; margin-bottom: 16px; }
+
+.ctrl {
+    width: 100%; padding: 10px 12px;
+    border: 2px solid var(--line); border-radius: 12px;
+    font: inherit; font-size: .9rem; color: var(--ink); background: #fff;
+}
+.ctrl:focus { outline: none; border-color: var(--blue); }
+.ctrl::placeholder { color: #8CA3BF; }
+
+.add-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px; align-items: center;
+}
+.page .alert + .alert { margin-top: -10px; }
+
+.table-wrap { overflow-x: auto; }
+.user-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.user-table th {
+    text-align: left; white-space: nowrap; padding: 10px 14px;
+    font-size: .74rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--muted); background: var(--sky); border-bottom: 1px solid var(--line);
+}
+.user-table th:first-child { border-top-left-radius: 12px; }
+.user-table th:last-child { border-top-right-radius: 12px; }
+.user-table td { padding: 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.user-table tbody tr:hover { background: #FAFDFF; }
+.user-table td strong { color: var(--navy); }
+
+.status { font-size: .72rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.status-lunas { background: #E4F7F5; color: #0B7A6B; }
+.status-belum { background: var(--danger-bg); color: var(--danger); }
+.dash { color: #8CA3BF; }
+
+.edit-grid { display: grid; grid-template-columns: repeat(3, minmax(130px, 1fr)); gap: 8px; min-width: 460px; }
+.row-actions { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.row-actions .btn-mini { cursor: pointer; }
+.btn-mini-save { background: var(--blue); border-color: var(--blue); color: #fff; }
+.btn-mini-save:hover { background: var(--blue-dark); border-color: var(--blue-dark); color: #fff; }
+.visually-hidden-form { display: none; }
+
+@media (max-width: 760px) {
+    .card { padding: 20px 18px; }
+}
+=======
+>>>>>>> 8675ca74c218872730caea1cc835cb495a1719aa
