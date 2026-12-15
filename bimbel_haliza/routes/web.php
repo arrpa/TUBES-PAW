@@ -1,8 +1,9 @@
 <?php
 
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\UserController;
+use App\Http\Controllers\MuridController;
 use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -31,8 +32,29 @@ Route::middleware('auth')->group(function () {
         return view('dashboard', ['promos' => $promos]);
     })->name('dashboard');
 
+    // Rapor murid hanya ditautkan dari akun yang sedang login.
+    Route::middleware('role:murid')->group(function () {
+        Route::get('/rapor', [MuridController::class, 'raporSaya'])->name('murid.rapor-saya');
+        Route::get('/rapor/export-csv', [MuridController::class, 'exportRaporSaya'])->name('murid.rapor-saya.export');
+    });
+
     // Data pengguna: akses dibatasi pemilik di dalam UserController.
     Route::resource('users', UserController::class)->only(['index', 'store', 'update', 'destroy']);
+
+    // Pengelolaan murid dan penilaian hanya untuk guru dan pemilik.
+    Route::middleware('role:guru,pemilik')->group(function () {
+        Route::get('/murid', [MuridController::class, 'index'])->name('murid.index');
+        Route::get('/murid/tambah', [MuridController::class, 'create'])->name('murid.create');
+        Route::post('/murid', [MuridController::class, 'store'])->name('murid.store');
+        Route::get('/murid/{murid}/export-csv', [MuridController::class, 'exportCsv'])->name('murid.export');
+        Route::get('/murid/{murid}/edit', [MuridController::class, 'edit'])->name('murid.edit');
+        Route::put('/murid/{murid}', [MuridController::class, 'update'])->name('murid.update');
+        Route::delete('/murid/{murid}', [MuridController::class, 'destroy'])->name('murid.destroy');
+        Route::post('/murid/{murid}/nilai', [MuridController::class, 'storeNilai'])->name('murid.nilai.store');
+        Route::put('/murid/{murid}/nilai/{nilai}', [MuridController::class, 'updateNilai'])->name('murid.nilai.update');
+        Route::delete('/murid/{murid}/nilai/{nilai}', [MuridController::class, 'destroyNilai'])->name('murid.nilai.destroy');
+        Route::get('/murid/{murid}', [MuridController::class, 'show'])->name('murid.show');
+    });
 
     // Jadwal: semua peran boleh melihat
     Route::get('/jadwal', [ScheduleController::class, 'index'])->name('schedules.index');

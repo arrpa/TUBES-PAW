@@ -539,3 +539,101 @@ button { font: inherit; cursor: pointer; }
 @media (max-width: 760px) {
     .card { padding: 20px 18px; }
 }
+
+/* ---------- Halaman Murid & Rapor ---------- */
+.student-filters {
+    display: grid; grid-template-columns: minmax(190px, 2fr) repeat(2, minmax(150px, 1fr)) auto auto;
+    gap: 10px; align-items: center;
+}
+.student-filters .btn { padding: 10px 16px; }
+.student-name { color: var(--navy); font-weight: 800; }
+.student-name:hover { color: var(--blue-dark); text-decoration: underline; }
+.performance-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 999px; padding: 5px 11px; font-size: .75rem; font-weight: 800; white-space: nowrap;
+}
+.performance-berprestasi { background: #E4F7F5; color: #0B7A6B; }
+.performance-aman { background: var(--yellow-soft); color: #7A5A00; }
+.performance-perlu-perhatian { background: var(--danger-bg); color: var(--danger); }
+.performance-belum-dinilai { background: var(--sky); color: var(--muted); }
+.grade-label { display: block; color: var(--muted); margin-top: 4px; }
+.row-actions form { margin: 0; }
+.empty-inline { padding: 20px; text-align: center; color: var(--muted); }
+.pagination-wrap { margin-top: 18px; }
+
+.report-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.report-heading {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg);
+    padding: 24px 28px; margin-bottom: 16px;
+}
+.report-heading h2 { font-size: 1.6rem; }
+.report-heading p { color: var(--muted); margin-top: 4px; }
+.report-stats {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+    margin-bottom: 22px;
+}
+.report-stat { padding: 18px 20px; }
+.report-stat + .report-stat { border-left: 1px solid var(--line); }
+.report-stat small, .report-stat span { display: block; color: var(--muted); font-size: .8rem; }
+.report-stat strong { display: inline-block; color: var(--navy); font: 700 1.7rem 'Fredoka', sans-serif; margin-top: 4px; }
+.report-stat span { display: inline-block; margin-left: 4px; }
+.grade-form, .grade-edit-form {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;
+}
+.grade-form .field, .grade-edit-form .field { display: flex; flex-direction: column; gap: 6px; }
+.grade-form .field > span, .grade-edit-form .field > span { font-size: .88rem; font-weight: 700; }
+.grade-form textarea, .grade-edit-form textarea { resize: vertical; }
+.grade-form-submit { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
+.report-table { min-width: 760px; }
+.teacher-note { min-width: 180px; color: var(--muted); }
+.score-pill {
+    display: inline-flex; min-width: 54px; justify-content: center;
+    padding: 4px 9px; border-radius: 999px; background: var(--sky); color: var(--navy); font-weight: 800;
+}
+.grade-edit { min-width: 280px; }
+.grade-edit summary { display: inline-flex; cursor: pointer; list-style: none; }
+.grade-edit summary::-webkit-details-marker { display: none; }
+.grade-edit-form { margin-top: 10px; padding: 14px; background: var(--sky); border-radius: 12px; }
+.report-footnote { color: var(--muted); font-size: .82rem; text-align: center; margin: 20px 0; }
+
+@media (max-width: 900px) {
+    .student-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .report-stats { grid-template-columns: repeat(2, 1fr); }
+    .report-stat:nth-child(3) { border-left: 0; border-top: 1px solid var(--line); }
+    .report-stat:nth-child(4) { border-top: 1px solid var(--line); }
+}
+
+@media (max-width: 520px) {
+    .student-filters { grid-template-columns: 1fr; }
+    .report-heading { align-items: flex-start; flex-direction: column; padding: 20px; }
+    .report-stats { grid-template-columns: 1fr; }
+    .report-stat + .report-stat { border-left: 0; border-top: 1px solid var(--line); }
+    .grade-form, .grade-edit-form { grid-template-columns: 1fr; }
+    .report-actions { width: 100%; }
+    .report-actions .btn { flex: 1; }
+}
+
+@media print {
+    @page { margin: 14mm; }
+    html, body { background: #fff !important; color: #111; font-size: 10pt; }
+    .navbar, .print-hidden, .report-actions, .grade-form, .grade-edit, .report-footnote,
+    .page-head, .flash, .alert { display: none !important; }
+    .page { max-width: none; padding: 0; }
+    .report-heading, .report-stats, .card {
+        background: #fff !important; border: 1px solid #bbb; border-radius: 0;
+        box-shadow: none; break-inside: avoid;
+    }
+    .report-heading { padding: 14px 16px; }
+    .report-stats { grid-template-columns: repeat(4, 1fr); }
+    .report-stat { padding: 10px 12px; }
+    .report-stat + .report-stat { border-left: 1px solid #bbb; }
+    .report-stat strong, h1, h2, h3 { color: #111 !important; }
+    .table-wrap { overflow: visible; }
+    .report-table { min-width: 0; font-size: 8pt; }
+    .report-table th, .report-table td { padding: 6px 7px; }
+    .performance-badge, .score-pill { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .card { padding: 14px; }
+    .report-page .section-head { margin-bottom: 8px; }
+}

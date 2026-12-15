@@ -17,6 +17,11 @@
             <div class="hero-actions">
                 <a href="#promo" class="btn btn-yellow">Lihat promo</a>
                 <a href="#jenjang" class="btn btn-ghost">Pilih jenjang</a>
+                @if (in_array(auth()->user()->role, ['guru', 'pemilik'], true))
+                    <a href="{{ route('murid.index') }}" class="btn btn-ghost">Kelola murid</a>
+                @elseif (auth()->user()->role === 'murid')
+                    <a href="{{ route('murid.rapor-saya') }}" class="btn btn-ghost">Lihat rapor</a>
+                @endif
             </div>
         </section>
 

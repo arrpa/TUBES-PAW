@@ -10,6 +10,15 @@
             <a href="{{ route('schedules.index') }}"
                class="{{ request()->routeIs('schedules.*') ? 'active' : '' }}"
                @if (request()->routeIs('schedules.*')) aria-current="page" @endif>Jadwal</a>
+            @if (in_array(auth()->user()->role, ['guru', 'pemilik'], true))
+                <a href="{{ route('murid.index') }}"
+                   class="{{ request()->routeIs('murid.*') ? 'active' : '' }}"
+                   @if (request()->routeIs('murid.*')) aria-current="page" @endif>Murid</a>
+            @elseif (auth()->user()->role === 'murid')
+                <a href="{{ route('murid.rapor-saya') }}"
+                   class="{{ request()->routeIs('murid.rapor-saya*') ? 'active' : '' }}"
+                   @if (request()->routeIs('murid.rapor-saya*')) aria-current="page" @endif>Rapor</a>
+            @endif
             <a href="{{ route('dashboard') }}#promo">Promo</a>
             @if (auth()->user()->role === 'pemilik')
                 <a href="{{ route('users.index') }}"

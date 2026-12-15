@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             MuridSeeder::class,
             ScheduleSeeder::class,
+            NilaiMuridSeeder::class,
         ]);
     }
 }
