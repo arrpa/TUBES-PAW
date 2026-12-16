@@ -6,18 +6,17 @@
 @section('content')
 <div class="login-page">
     <section class="login-side" aria-label="Tentang Bimbel Haliza">
-        <span class="side-sun" aria-hidden="true"></span>
-
         @include('partials.brand', ['tagline' => 'Ceria belajar, hebat berprestasi'])
 
         <div class="side-body">
             <h1>Bergabung dengan Bimbel Haliza.</h1>
+            <span class="side-rule" aria-hidden="true"></span>
             <p>Daftar dengan token dari pemilik bimbel sesuai peranmu.</p>
 
             <ul class="stage-list" aria-label="Jenjang belajar">
-                <li><span class="dot dot-coral"></span>Balita &amp; PAUD</li>
-                <li><span class="dot dot-yellow"></span>SD kelas 1–6</li>
-                <li><span class="dot dot-mint"></span>SMP kelas 7–9</li>
+                <li>Balita &amp; PAUD</li>
+                <li>SD kelas 1–6</li>
+                <li>SMP kelas 7–9</li>
             </ul>
         </div>
     </section>

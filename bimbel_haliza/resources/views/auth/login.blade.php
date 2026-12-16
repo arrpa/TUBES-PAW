@@ -6,25 +6,24 @@
 @section('content')
 <div class="login-page">
     <section class="login-side" aria-label="Tentang Bimbel Haliza">
-        <span class="side-sun" aria-hidden="true"></span>
-
         @include('partials.brand', ['tagline' => 'Ceria belajar, hebat berprestasi'])
 
         <div class="side-body">
             <h1>Belajar jadi seru, dari mana saja.</h1>
+            <span class="side-rule" aria-hidden="true"></span>
             <p>Kelas interaktif dan kakak tutor yang ramah untuk anak Balita sampai SMP.</p>
 
             <ul class="stage-list" aria-label="Jenjang belajar">
-                <li><span class="dot dot-coral"></span>Balita &amp; PAUD</li>
-                <li><span class="dot dot-yellow"></span>SD kelas 1–6</li>
-                <li><span class="dot dot-mint"></span>SMP kelas 7–9</li>
+                <li>Balita &amp; PAUD</li>
+                <li>SD kelas 1–6</li>
+                <li>SMP kelas 7–9</li>
             </ul>
         </div>
     </section>
 
     <main class="login-panel">
         <div class="login-card">
-            <h2>Yuk, masuk ke kelasmu!</h2>
+            <h2>Yuk, masuk ke kelasmu</h2>
             <p class="login-sub">Masukkan username dan password kamu.</p>
 
             <form class="login-form" method="POST" action="{{ route('login.submit') }}" novalidate>
@@ -44,7 +43,7 @@
                     <label for="password">Password</label>
                     <div class="input-wrap">
                         <input id="password" name="password" type="password"
-                            placeholder="Masukkan password" autocomplete="current-password" required>
+                            autocomplete="current-password" required>
                         <button type="button" class="toggle-pass" id="togglePassword"
                             aria-label="Tampilkan atau sembunyikan password">Lihat</button>
                     </div>
@@ -55,8 +54,9 @@
 
             <p class="auth-switch">Belum punya akun? <a href="{{ route('register') }}">Daftar</a></p>
 
-            <div class="demo-box">
-                <p>Akun contoh, klik untuk mengisi:</p>
+            <details class="demo-box">
+                <summary>Akun contoh</summary>
+                <p>Klik untuk mengisi otomatis.</p>
                 <div class="demo-chips">
                     <button type="button" class="demo-chip" data-user="murid" data-pass="murid123">
                         <strong>Murid</strong> murid / murid123
@@ -68,7 +68,7 @@
                         <strong>Pemilik</strong> pemilik / pemilik123
                     </button>
                 </div>
-            </div>
+            </details>
         </div>
     </main>
 </div>

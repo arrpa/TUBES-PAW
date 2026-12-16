@@ -297,7 +297,7 @@ class MuridController extends Controller
                 $query->whereDoesntHave('murid');
 
                 if ($current?->user_id) {
-                    $query->orWhereKey($current->user_id);
+                    $query->orWhere('id', $current->user_id);
                 }
             })
             ->orderBy('name')

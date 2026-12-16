@@ -15,7 +15,7 @@
             </div>
 
             @if (auth()->user()->canManageSchedules())
-                <a href="{{ route('schedules.create') }}" class="btn btn-primary">+ Tambah jadwal</a>
+                <a href="{{ route('schedules.create') }}" class="btn btn-primary">Tambah jadwal</a>
             @endif
         </div>
 
@@ -133,7 +133,6 @@
     @if (auth()->user()->canManageSchedules())
         <dialog id="deleteDialog" class="confirm-dialog" aria-labelledby="deleteDialogTitle">
             <div class="confirm-body">
-                <span class="confirm-icon" aria-hidden="true">!</span>
                 <h2 id="deleteDialogTitle">Hapus mata pelajaran ini?</h2>
                 <p>
                     Jadwal <strong id="deleteDialogSubject"></strong>

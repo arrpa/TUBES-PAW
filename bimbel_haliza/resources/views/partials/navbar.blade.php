@@ -6,7 +6,6 @@
             <a href="{{ route('dashboard') }}"
                class="{{ request()->routeIs('dashboard') ? 'active' : '' }}"
                @if (request()->routeIs('dashboard')) aria-current="page" @endif>Beranda</a>
-            <a href="{{ route('dashboard') }}#jenjang">Kelas</a>
             <a href="{{ route('schedules.index') }}"
                class="{{ request()->routeIs('schedules.*') ? 'active' : '' }}"
                @if (request()->routeIs('schedules.*')) aria-current="page" @endif>Jadwal</a>
@@ -19,6 +18,7 @@
                    class="{{ request()->routeIs('murid.rapor-saya*') ? 'active' : '' }}"
                    @if (request()->routeIs('murid.rapor-saya*')) aria-current="page" @endif>Rapor</a>
             @endif
+            <a href="{{ route('dashboard') }}#jenjang">Program</a>
             <a href="{{ route('dashboard') }}#promo">Promo</a>
             @if (auth()->user()->role === 'pemilik')
                 <a href="{{ route('users.index') }}"
@@ -29,7 +29,6 @@
 
         <div class="nav-user">
             <span class="role-chip role-{{ auth()->user()->role }}">{{ auth()->user()->role_label }}</span>
-            <span class="user-avatar" aria-hidden="true">{{ strtoupper(mb_substr(auth()->user()->name ?? 'S', 0, 1)) }}</span>
             <span class="user-name">{{ auth()->user()->name }}</span>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf

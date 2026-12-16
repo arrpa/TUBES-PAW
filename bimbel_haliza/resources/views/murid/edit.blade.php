@@ -9,7 +9,7 @@
     <main class="page">
         <header class="page-head">
             <div>
-                <a class="back-link" href="{{ route('murid.show', $murid) }}">← Kembali ke rapor</a>
+                <a class="back-link" href="{{ route('murid.show', $murid) }}">Kembali ke rapor</a>
                 <span class="eyebrow">Data murid</span>
                 <h1>Edit Profil Murid</h1>
                 <p>Perbarui nama, jenjang, atau akun yang ditautkan.</p>

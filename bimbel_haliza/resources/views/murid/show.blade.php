@@ -10,19 +10,18 @@
         <header class="page-head print-hidden">
             <div>
                 @if ($canManage)
-                    <a class="back-link" href="{{ route('murid.index') }}">← Kembali ke data murid</a>
+                    <a class="back-link" href="{{ route('murid.index') }}">Kembali ke data murid</a>
                 @else
                     <span class="eyebrow">Rapor pribadi</span>
                 @endif
-                <h1>Rapor {{ $murid->nama }}</h1>
-                <p>{{ $murid->jenjang_label }}{{ $murid->user ? ' · Akun '.$murid->user->username : '' }}</p>
+                <h1>Rapor belajar</h1>
             </div>
             <div class="report-actions">
                 @if ($canManage)
-                    <a href="{{ route('murid.edit', $murid) }}" class="btn btn-outline">Edit profil</a>
-                    <a href="{{ route('murid.export', $murid) }}" class="btn btn-outline">Export CSV</a>
+                    <a href="{{ route('murid.edit', $murid) }}" class="btn btn-outline">Ubah profil</a>
+                    <a href="{{ route('murid.export', $murid) }}" class="btn btn-outline">Unduh CSV</a>
                 @else
-                    <a href="{{ route('murid.rapor-saya.export') }}" class="btn btn-outline">Export CSV</a>
+                    <a href="{{ route('murid.rapor-saya.export') }}" class="btn btn-outline">Unduh CSV</a>
                 @endif
                 <button type="button" class="btn btn-primary" onclick="window.print()">Cetak rapor</button>
             </div>
@@ -34,9 +33,9 @@
 
         <section class="report-heading">
             <div>
-                <span class="eyebrow">Bimbel Haliza · Rapor belajar</span>
+                <span class="print-only">Bimbel Haliza · Rapor belajar</span>
                 <h2>{{ $murid->nama }}</h2>
-                <p>{{ $murid->jenjang_label }} · Dicetak {{ now()->format('d/m/Y') }}</p>
+                <p>{{ $murid->jenjang_label }}@if ($murid->user)<span class="print-hidden"> · Akun {{ $murid->user->username }}</span>@endif<span class="print-only"> · Dicetak {{ now()->format('d/m/Y') }}</span></p>
             </div>
             <span class="performance-badge performance-{{ str($murid->status_performa)->slug() }}">
                 {{ $murid->status_performa }}
@@ -67,9 +66,9 @@
         </section>
 
         @if ($canManage)
-            <section class="card print-hidden" aria-labelledby="tambah-nilai-heading">
-                <h2 id="tambah-nilai-heading">Tambah penilaian</h2>
-                <form action="{{ route('murid.nilai.store', $murid) }}" method="POST" class="grade-form">
+            <details class="details-panel print-hidden" @if ($errors->any()) open @endif>
+                <summary>Tambah penilaian</summary>
+                <form action="{{ route('murid.nilai.store', $murid) }}" method="POST" class="grade-form details-body">
                     @csrf
                     <label class="field">
                         <span>Mata pelajaran</span>
@@ -100,7 +99,7 @@
                         <button type="submit" class="btn btn-primary">Simpan penilaian</button>
                     </div>
                 </form>
-            </section>
+            </details>
         @endif
 
         <section class="card" aria-labelledby="riwayat-heading">
@@ -125,17 +124,29 @@
                     </thead>
                     <tbody>
                         @forelse ($murid->nilai as $nilai)
-                            <tr>
-                                <td>{{ $nilai->tanggal_penilaian->format('d/m/Y') }}</td>
-                                <td><strong>{{ $nilai->mata_pelajaran }}</strong></td>
-                                <td>{{ $kategoriOptions[$nilai->kategori] ?? ucfirst($nilai->kategori) }}</td>
-                                <td><span class="score-pill">{{ number_format((float) $nilai->skor, 2, ',', '.') }}</span></td>
-                                <td class="teacher-note">{{ $nilai->catatan ?: '—' }}</td>
-                                <td>{{ $nilai->guru?->name ?? '—' }}</td>
+                            <tr class="user-row">
+                                <td data-label="Tanggal">{{ $nilai->tanggal_penilaian->format('d/m/Y') }}</td>
+                                <td data-label="Mata pelajaran"><strong>{{ $nilai->mata_pelajaran }}</strong></td>
+                                <td data-label="Kategori">{{ $kategoriOptions[$nilai->kategori] ?? ucfirst($nilai->kategori) }}</td>
+                                <td data-label="Skor"><span class="score-pill">{{ number_format((float) $nilai->skor, 2, ',', '.') }}</span></td>
+                                <td data-label="Catatan guru" class="teacher-note">{{ $nilai->catatan ?: '—' }}</td>
+                                <td data-label="Penilai">{{ $nilai->guru?->name ?? '—' }}</td>
                                 @if ($canManage)
-                                    <td class="print-hidden">
+                                    <td class="print-hidden" data-label="Aksi">
+                                        <form action="{{ route('murid.nilai.destroy', [$murid, $nilai]) }}" method="POST"
+                                              onsubmit="return confirm('Hapus penilaian ini?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn-mini btn-mini-danger" aria-label="Hapus nilai {{ $nilai->mata_pelajaran }}">Hapus</button>
+                                        </form>
+                                    </td>
+                                @endif
+                            </tr>
+                            @if ($canManage)
+                                <tr class="user-edit-row print-hidden">
+                                    <td colspan="7">
                                         <details class="grade-edit">
-                                            <summary class="btn-mini">Edit</summary>
+                                            <summary>Ubah nilai {{ $nilai->mata_pelajaran }}</summary>
                                             <form action="{{ route('murid.nilai.update', [$murid, $nilai]) }}" method="POST" class="grade-edit-form">
                                                 @csrf
                                                 @method('PUT')
@@ -166,15 +177,9 @@
                                                 <button type="submit" class="btn-mini btn-mini-save">Simpan</button>
                                             </form>
                                         </details>
-                                        <form action="{{ route('murid.nilai.destroy', [$murid, $nilai]) }}" method="POST"
-                                              onsubmit="return confirm('Hapus penilaian ini?');">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn-mini btn-mini-danger">Hapus</button>
-                                        </form>
                                     </td>
-                                @endif
-                            </tr>
+                                </tr>
+                            @endif
                         @empty
                             <tr>
                                 <td colspan="{{ $canManage ? 7 : 6 }}">
