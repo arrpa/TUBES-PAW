@@ -261,6 +261,46 @@ button { font: inherit; cursor: pointer; }
 }
 .section-head h2 { margin: 0; }
 
+/* ---------- Laman kelas ---------- */
+.class-level-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.class-level-card {
+    display: flex; align-items: center; gap: 14px; min-height: 126px; padding: 22px;
+    border: 1px solid var(--line); border-radius: var(--radius-lg); color: var(--ink);
+    background: var(--paper); box-shadow: 0 10px 22px rgba(17, 50, 94, .06);
+    transition: transform .16s ease, box-shadow .16s ease;
+}
+.class-level-card:hover { transform: translateY(-3px); box-shadow: 0 15px 28px rgba(17, 50, 94, .12); }
+.class-level-mark { display: grid; place-items: center; flex: 0 0 52px; height: 52px; border-radius: 15px; background: var(--sky); color: var(--navy); font: 700 1rem 'Fredoka', sans-serif; }
+.class-level-card strong { display: block; color: var(--navy); font-size: 1.08rem; }
+.class-level-card small { display: block; margin-top: 5px; color: var(--muted); }
+.class-level-arrow { margin-left: auto; color: var(--blue-dark); font-size: 1.35rem; }
+.class-level-paud { border-top: 5px solid #F4B942; }
+.class-level-sd { border-top: 5px solid #4DA3D9; }
+.class-level-smp { border-top: 5px solid #42B7A5; }
+.class-empty { grid-column: 1 / -1; color: var(--muted); }
+.date-filter { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+.date-filter .field { margin: 0; }
+.attendance-select { min-width: 120px; max-width: 210px; }
+.student-list-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.student-list-item { display: flex; align-items: center; gap: 11px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
+.student-list-item.is-you { background: var(--sky); border-color: #BBDDF2; }
+.student-list-item strong, .student-list-item small { display: block; }
+.student-list-item small { color: var(--blue-dark); font-size: .78rem; margin-top: 3px; }
+.student-avatar { display: grid; place-items: center; flex: 0 0 34px; height: 34px; border-radius: 50%; background: var(--yellow-soft); color: var(--navy); font-weight: 800; }
+.attendance-status { display: inline-block; padding: 5px 10px; border-radius: 999px; background: var(--sky); color: var(--blue-dark); font-size: .78rem; font-weight: 800; }
+.status-hadir { background: var(--level-smp); color: #0B7A6B; }
+.status-izin { background: var(--yellow-soft); color: #8A6300; }
+.status-alpa { background: var(--danger-bg); color: var(--danger); }
+
+@media (max-width: 760px) {
+    .class-level-grid, .student-list-grid { grid-template-columns: 1fr; }
+    .class-level-card { min-height: 94px; padding: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .class-level-card { transition: none; }
+}
+
 .level-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 20px; }
 .level-card {
     background: var(--paper); border: 1px solid var(--line);

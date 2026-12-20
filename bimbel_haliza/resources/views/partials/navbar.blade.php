@@ -8,7 +8,10 @@
                @if (request()->routeIs('dashboard')) aria-current="page" @endif>Beranda</a>
             <a href="{{ route('schedules.index') }}"
                class="{{ request()->routeIs('schedules.*') ? 'active' : '' }}"
-               @if (request()->routeIs('schedules.*')) aria-current="page" @endif>Jadwal</a>
+                @if (request()->routeIs('schedules.*')) aria-current="page" @endif>Jadwal</a>
+            <a href="{{ route('kelas.index') }}"
+               class="{{ request()->routeIs('kelas.*') ? 'active' : '' }}"
+               @if (request()->routeIs('kelas.*')) aria-current="page" @endif>Kelas</a>
             @if (in_array(auth()->user()->role, ['guru', 'pemilik'], true))
                 <a href="{{ route('murid.index') }}"
                    class="{{ request()->routeIs('murid.*') ? 'active' : '' }}"

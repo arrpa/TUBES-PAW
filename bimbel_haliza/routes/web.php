@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\KelasController;
 use App\Http\Controllers\MuridController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\UserController;
@@ -58,6 +59,13 @@ Route::middleware('auth')->group(function () {
 
     // Jadwal: semua peran boleh melihat
     Route::get('/jadwal', [ScheduleController::class, 'index'])->name('schedules.index');
+
+    Route::middleware('role:guru,pemilik,murid')->group(function () {
+        Route::get('/kelas', [KelasController::class, 'index'])->name('kelas.index');
+        Route::get('/kelas/{jenjang}', [KelasController::class, 'show'])->name('kelas.show');
+    });
+    Route::post('/kelas/{jenjang}/absensi', [KelasController::class, 'saveAttendance'])
+        ->middleware('role:guru,pemilik')->name('kelas.absensi.store');
 
     // Jadwal: hanya guru & pemilik yang boleh menambah, mengubah, menghapus
     Route::middleware('role:guru,pemilik')->group(function () {
