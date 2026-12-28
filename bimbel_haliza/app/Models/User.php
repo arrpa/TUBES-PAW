@@ -39,6 +39,7 @@ class User extends Authenticatable
         'password',
         'role',
         'status_pembayaran',
+        'bukti_pembayaran',
     ];
 
     /**
@@ -49,6 +50,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'bukti_pembayaran',
     ];
 
     /**

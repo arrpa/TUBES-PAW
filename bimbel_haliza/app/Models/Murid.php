@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Murid extends Model
 {
+    public const BATAS_PRESTASI = 85;
+
     /**
      * Nama tabel (bentuk tunggal, bukan "murids").
      *
@@ -106,7 +108,7 @@ class Murid extends Model
 
             return match (true) {
                 $average === null => 'Belum Dinilai',
-                $average >= 85 => 'Berprestasi',
+                $average >= self::BATAS_PRESTASI => 'Berprestasi',
                 $average >= 70 => 'Aman',
                 default => 'Perlu Perhatian',
             };

@@ -111,10 +111,12 @@
                                 <td data-label="Peran"><span class="role-chip role-{{ $user->role }}">{{ ucfirst($user->role) }}</span></td>
                                 <td data-label="Pembayaran">
                                     @if ($user->role === 'murid')
-                                        @if ($user->status_pembayaran === 'lunas')
-                                            <span class="status status-lunas">Lunas</span>
-                                        @else
-                                            <span class="status status-belum">Belum lunas</span>
+                                        <span class="status {{ $user->status_pembayaran === 'lunas' ? 'status-lunas' : 'status-belum' }}">
+                                            {{ $user->status_pembayaran === 'lunas' ? 'Lunas' : 'Belum lunas' }}
+                                        </span>
+                                        @if ($user->bukti_pembayaran)
+                                            <br>
+                                            <a class="back-link" href="{{ route('users.bukti', $user) }}" target="_blank" rel="noopener">Lihat bukti</a>
                                         @endif
                                     @else
                                         <span class="dash">-</span>
@@ -127,20 +129,27 @@
                                         <span class="dash">-</span>
                                     @endif
                                 </td>
-                                <td data-label="Aksi">
-                                    @if ($user->id !== auth()->id())
-                                        <button type="submit" form="delete-{{ $user->id }}" class="btn-mini btn-mini-danger"
-                                            aria-label="Hapus {{ $user->name }}">Hapus</button>
-                                    @else
-                                        <span class="dash">-</span>
-                                    @endif
+                                <td data-label="Ubah &amp; hapus">
+                                    <div class="row-actions">
+                                        <button type="button" class="btn-mini" data-edit-user aria-expanded="false"
+                                            aria-controls="editor-{{ $user->id }}" aria-label="Ubah {{ $user->name }}">Ubah</button>
+                                        @if ($user->id !== auth()->id())
+                                            <form action="{{ route('users.destroy', $user) }}" method="POST"
+                                                  onsubmit="return confirm('Yakin ingin menghapus pengguna ini?');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn-mini btn-mini-danger"
+                                                    aria-label="Hapus {{ $user->name }}">Hapus</button>
+                                            </form>
+                                        @endif
+                                    </div>
                                 </td>
                             </tr>
 
-                            <tr class="user-edit-row">
+                            <tr class="user-edit-row" id="editor-{{ $user->id }}" style="display: none">
                                 <td colspan="8">
-                                    <details class="row-edit">
-                                        <summary>Ubah data {{ $user->name }}</summary>
+                                    <div class="row-edit">
+                                        <strong>Ubah data {{ $user->name }}</strong>
 
                                         <form id="edit-{{ $user->id }}" action="{{ route('users.update', $user) }}" method="POST">
                                             @csrf
@@ -170,13 +179,6 @@
                                                     </select>
                                                 </div>
                                                 <div class="field">
-                                                    <label for="status-{{ $user->id }}">Status pembayaran</label>
-                                                    <select id="status-{{ $user->id }}" name="status_pembayaran" class="ctrl">
-                                                        <option value="belum_lunas" @selected($user->status_pembayaran === 'belum_lunas')>Belum lunas</option>
-                                                        <option value="lunas" @selected($user->status_pembayaran === 'lunas')>Lunas</option>
-                                                    </select>
-                                                </div>
-                                                <div class="field">
                                                     <label for="jenjang-{{ $user->id }}">Jenjang</label>
                                                     <select id="jenjang-{{ $user->id }}" name="jenjang" class="ctrl">
                                                         <option value="">Jenjang</option>
@@ -185,6 +187,15 @@
                                                         @endforeach
                                                     </select>
                                                 </div>
+                                                @if ($user->isMurid())
+                                                    <div class="field">
+                                                        <label for="status-{{ $user->id }}">Status pembayaran</label>
+                                                        <select id="status-{{ $user->id }}" name="status_pembayaran" class="ctrl" required>
+                                                            <option value="belum_lunas" @selected($user->status_pembayaran === 'belum_lunas')>Belum lunas</option>
+                                                            <option value="lunas" @selected($user->status_pembayaran === 'lunas')>Lunas</option>
+                                                        </select>
+                                                    </div>
+                                                @endif
                                                 <div class="field">
                                                     <label for="password-{{ $user->id }}">Password baru</label>
                                                     <input id="password-{{ $user->id }}" type="password" name="password"
@@ -194,18 +205,10 @@
 
                                             <div class="row-actions">
                                                 <button type="submit" class="btn-mini btn-mini-save">Simpan</button>
+                                                <button type="button" class="btn-mini" data-cancel-edit>Batal</button>
                                             </div>
                                         </form>
-                                    </details>
-
-                                    @if ($user->id !== auth()->id())
-                                        <form id="delete-{{ $user->id }}" class="visually-hidden-form"
-                                              action="{{ route('users.destroy', $user) }}" method="POST"
-                                              onsubmit="return confirm('Yakin ingin menghapus pengguna ini?');">
-                                            @csrf
-                                            @method('DELETE')
-                                        </form>
-                                    @endif
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach
@@ -215,3 +218,25 @@
         </section>
     </main>
 @endsection
+
+@push('scripts')
+<script>
+document.querySelectorAll('[data-edit-user]').forEach(button => {
+    const row = document.getElementById(button.getAttribute('aria-controls'));
+    const form = row.querySelector('form');
+    function closeEditor() {
+        form.reset();
+        row.style.display = 'none';
+        button.setAttribute('aria-expanded', 'false');
+        button.focus();
+    }
+    button.addEventListener('click', () => {
+        if (button.getAttribute('aria-expanded') === 'true') return closeEditor();
+        row.style.display = '';
+        button.setAttribute('aria-expanded', 'true');
+        form.elements.namedItem('name').focus();
+    });
+    form.querySelector('[data-cancel-edit]').addEventListener('click', closeEditor);
+});
+</script>
+@endpush

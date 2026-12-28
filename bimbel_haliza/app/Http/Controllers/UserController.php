@@ -6,6 +6,7 @@ use App\Models\Murid;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 class UserController extends Controller
 {
@@ -63,6 +64,19 @@ class UserController extends Controller
         ]);
     }
 
+    public function bukti(User $user)
+    {
+        $this->authorizeOwner();
+        $disk = Storage::disk('local');
+        abort_unless($user->isMurid() && $user->bukti_pembayaran && $disk->exists($user->bukti_pembayaran), 404);
+
+        return $disk->response($user->bukti_pembayaran, null, [
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+            'Content-Security-Policy' => "default-src 'none'; sandbox",
+        ]);
+    }
+
     public function store(Request $request)
     {
         $this->authorizeOwner();
@@ -116,7 +130,7 @@ class UserController extends Controller
             'username' => $validated['username'],
             'email' => $validated['email'],
             'role' => $validated['role'],
-            'status_pembayaran' => $this->statusFor($validated['role'], $validated['status_pembayaran'] ?? null),
+            'status_pembayaran' => $this->statusFor($validated['role'], $validated['status_pembayaran'] ?? $user->status_pembayaran),
         ];
 
         if (!empty($validated['password'])) {
@@ -140,6 +154,9 @@ class UserController extends Controller
 
         $user->murid()->delete();
         $user->delete();
+        if ($user->bukti_pembayaran) {
+            Storage::disk('local')->delete($user->bukti_pembayaran);
+        }
 
         return redirect()->route('users.index')->with('success', 'Pengguna berhasil dihapus.');
     }

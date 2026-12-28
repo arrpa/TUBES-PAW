@@ -144,7 +144,7 @@ class Schedule extends Model
     /**
      * Ubah nomor hari ISO (1 = Senin ... 7 = Minggu) menjadi kunci hari jadwal.
      */
-    private static function dayKeyForIso(int $isoDay): ?string
+    public static function dayKeyForIso(int $isoDay): ?string
     {
         return [
             1 => 'senin',

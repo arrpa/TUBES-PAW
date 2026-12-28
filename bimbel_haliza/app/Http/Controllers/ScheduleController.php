@@ -9,6 +9,23 @@ use Illuminate\View\View;
 
 class ScheduleController extends Controller
 {
+    public function dashboard(Request $request): View
+    {
+        $user = $request->user();
+        $now = now();
+        $day = Schedule::dayKeyForIso($now->dayOfWeekIso);
+        $classes = collect();
+
+        if ($day && (! $user->isMurid() || $user->murid?->jenjang)) {
+            $classes = Schedule::where('day', $day)
+                ->when($user->isMurid(), fn ($query) => $query->where('level', $user->murid->jenjang))
+                ->when($user->isGuru(), fn ($query) => $query->whereRaw('LOWER(TRIM(teacher)) = LOWER(?)', [trim($user->name)]))
+                ->orderBy('start_time')->get();
+        }
+
+        return view('dashboard', compact('user', 'now', 'classes'));
+    }
+
     /**
      * Tampilkan jadwal, dikelompokkan per hari.
      */

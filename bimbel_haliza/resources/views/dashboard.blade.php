@@ -6,8 +6,6 @@
 @section('content')
     @include('partials.navbar')
 
-    @php($user = auth()->user())
-
     <main class="page">
         <section class="dash-hero" aria-label="Sambutan">
             <h1>Halo, {{ $user->name }}</h1>
@@ -31,63 +29,55 @@
             </div>
         </section>
 
-        <section id="jenjang" class="section" aria-labelledby="jenjang-heading">
-            <h2 id="jenjang-heading">Program belajar</h2>
-            <p class="section-note">Kelas Bimbel Haliza tersedia untuk Balita dan PAUD, Sekolah Dasar, serta SMP.</p>
-
-            <div class="level-grid">
-                <article class="level-card accent-coral">
-                    <h3>Balita &amp; PAUD</h3>
-                    <p class="level-age">Usia 3–6 tahun</p>
-                    <p>Mengenal huruf, angka, dan warna lewat bermain dan bercerita.</p>
-                </article>
-                <article class="level-card accent-yellow">
-                    <h3>Sekolah Dasar</h3>
-                    <p class="level-age">Kelas 1–6</p>
-                    <p>Bantuan PR harian, Matematika, IPA, Bahasa Indonesia, dan Bahasa Inggris.</p>
-                </article>
-                <article class="level-card accent-mint">
-                    <h3>SMP</h3>
-                    <p class="level-age">Kelas 7–9</p>
-                    <p>Penguatan konsep, latihan soal HOTS, tryout rutin, dan persiapan olimpiade.</p>
-                </article>
-            </div>
-        </section>
-
-        <section id="promo" class="section" aria-labelledby="promo-heading">
-            <div class="section-head">
-                <h2 id="promo-heading">Promo bulan ini</h2>
-                @if (collect($promos)->contains(fn ($promo) => ($promo['level'] ?? 'all') !== 'all'))
-                <div class="filter-bar" aria-label="Filter promo berdasarkan jenjang">
-                    <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">Semua</button>
-                    <button type="button" class="filter-btn" data-filter="paud" aria-pressed="false">PAUD</button>
-                    <button type="button" class="filter-btn" data-filter="sd" aria-pressed="false">SD</button>
-                    <button type="button" class="filter-btn" data-filter="smp" aria-pressed="false">SMP</button>
+        <section class="schedule-day" aria-labelledby="today-heading">
+            <h2 id="today-heading">Kegiatan hari ini <span class="count">{{ $classes->count() }} kelas</span></h2>
+            <p class="section-note">{{ $now->locale('id')->translatedFormat('l, j F Y') }}</p>
+            @if ($classes->isEmpty())
+                <div class="empty-state">
+                    @if ($user->isMurid() && ! $user->murid?->jenjang)
+                        <p>Jenjangmu belum terdaftar. Hubungi pemilik bimbel untuk melengkapinya.</p>
+                    @elseif ($user->isMurid())
+                        <p>Tidak ada kelas untukmu hari ini. Selamat beristirahat!</p>
+                    @elseif ($user->isGuru())
+                        <p>Tidak ada jadwal mengajar atas nama {{ $user->name }} hari ini.</p>
+                        <p>Jika ada kelas yang belum muncul, periksa nama guru di <a class="back-link" href="{{ route('schedules.index') }}">jadwal lengkap</a>.</p>
+                    @else
+                        <p>Tidak ada kelas yang dijadwalkan hari ini.</p>
+                    @endif
                 </div>
-                @endif
-            </div>
-
-            <div class="promo-grid">
-                @foreach ($promos as $promo)
-                    <article class="promo-card" data-level="{{ $promo['level'] ?? 'all' }}">
-                        <figure class="promo-media">
-                            <img src="{{ asset('img/' . $promo['file']) }}" alt="{{ $promo['alt'] }}" loading="lazy">
-                        </figure>
-                        <div class="promo-body">
-                            <div class="promo-meta">
-                                <small>{{ $promo['level_label'] ?? 'Semua Jenjang' }}</small>
-                                @if (!empty($promo['badge']))
-                                    <span class="promo-badge accent-{{ $promo['accent'] ?? 'blue' }}">{{ $promo['badge'] }}</span>
+            @else
+                <div class="schedule-list">
+                    @foreach ($classes as $class)
+                        <article class="schedule-card">
+                            <div class="schedule-time">
+                                <strong>{{ $class->start_label }}</strong>
+                                <span>sampai {{ $class->end_label }}</span>
+                            </div>
+                            <div class="schedule-info">
+                                <h3>{{ $class->subject }}</h3>
+                                <div class="schedule-meta">
+                                    <span class="chip chip-{{ $class->level }}">{{ $class->level_label }}</span>
+                                    @if ($class->teacher && ! $user->isGuru())
+                                        <span>{{ $class->teacher }}</span>
+                                    @endif
+                                    @if ($class->room)
+                                        <span>{{ $class->room }}</span>
+                                    @endif
+                                </div>
+                            </div>
+                            <div>
+                                @if ($now->format('H:i') >= $class->end_label)
+                                    <span class="count">Selesai</span>
+                                @elseif ($now->format('H:i') >= $class->start_label)
+                                    <span class="status status-lunas">Sedang berlangsung</span>
+                                @else
+                                    <span class="chip chip-sd">Akan datang</span>
                                 @endif
                             </div>
-                            <h3>{{ $promo['title'] ?? $promo['alt'] }}</h3>
-                            @if (!empty($promo['subtitle']))
-                                <p>{{ $promo['subtitle'] }}</p>
-                            @endif
-                        </div>
-                    </article>
-                @endforeach
-            </div>
+                        </article>
+                    @endforeach
+                </div>
+            @endif
         </section>
     </main>
 
@@ -95,26 +85,3 @@
         <strong>Bimbel Haliza</strong> · Belajar ceria untuk Balita, PAUD, SD, dan SMP
     </footer>
 @endsection
-
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const buttons = document.querySelectorAll('.filter-btn');
-    const cards = document.querySelectorAll('.promo-card');
-
-    buttons.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            const filter = btn.dataset.filter;
-            buttons.forEach(function (b) {
-                b.classList.toggle('active', b === btn);
-                b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
-            });
-            cards.forEach(function (card) {
-                const level = card.dataset.level;
-                card.hidden = !(filter === 'all' || level === filter || level === 'all');
-            });
-        });
-    });
-});
-</script>
-@endpush

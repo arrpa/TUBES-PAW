@@ -36,7 +36,9 @@ class NilaiMuridSeeder extends Seeder
             ],
         ];
 
-        foreach (Murid::orderBy('id')->get()->values() as $index => $murid) {
+        $contohMurid = Murid::whereHas('user', fn ($query) => $query->whereIn('username', ['murid', 'murid_sd', 'murid_smp']))
+            ->orderBy('id')->get();
+        foreach ($contohMurid as $index => $murid) {
             foreach ($contohNilai[$index % count($contohNilai)] as $data) {
                 $alreadySeeded = NilaiMurid::query()
                     ->where('murid_id', $murid->id)

@@ -11,7 +11,7 @@
         <div class="side-body">
             <h1>Bergabung dengan Bimbel Haliza.</h1>
             <span class="side-rule" aria-hidden="true"></span>
-            <p>Daftar dengan token dari pemilik bimbel sesuai peranmu.</p>
+            <p>Daftar sebagai murid dan unggah bukti pembayaran untuk diperiksa pemilik bimbel.</p>
 
             <ul class="stage-list" aria-label="Jenjang belajar">
                 <li>Balita &amp; PAUD</li>
@@ -26,7 +26,7 @@
             <h2>Buat akun baru</h2>
             <p class="login-sub">Isi data di bawah untuk mulai belajar.</p>
 
-            <form class="login-form" method="POST" action="{{ route('register.submit') }}" novalidate>
+            <form class="login-form" method="POST" action="{{ route('register.submit') }}" enctype="multipart/form-data">
                 @csrf
 
                 <div class="field">
@@ -64,14 +64,11 @@
                 </div>
 
                 <div class="field">
-                    <label for="token">Token peran</label>
-                    <input id="token" name="token" type="text" value="{{ old('token') }}"
-                        autocomplete="off" required>
-                    @error('token')
-                        <p class="field-error">{{ $message }}</p>
-                    @else
-                        <p class="field-help">Token pemilik, guru, atau murid diberikan oleh pemilik bimbel.</p>
-                    @enderror
+                    <label for="bukti_pembayaran">Bukti pembayaran</label>
+                    <input id="bukti_pembayaran" name="bukti_pembayaran" type="file"
+                        accept="image/jpeg,image/png,image/webp" aria-describedby="petunjuk-bukti" required>
+                    <p id="petunjuk-bukti" class="field-help">JPG, PNG, atau WebP, maksimal 2 MB. Tutupi informasi sensitif seperti saldo rekening.</p>
+                    @error('bukti_pembayaran') <p class="field-error">{{ $message }}</p> @enderror
                 </div>
 
                 <button class="btn btn-primary btn-block" type="submit">Daftar</button>

@@ -38,8 +38,8 @@ class MuridController extends Controller
 
         match ($filters['performa'] ?? null) {
             'belum-dinilai' => $query->doesntHave('nilai'),
-            'berprestasi' => $query->whereRaw($averageSql.' >= ?', [85]),
-            'aman' => $query->whereRaw($averageSql.' >= ? and '.$averageSql.' < ?', [70, 85]),
+            'berprestasi' => $query->whereRaw($averageSql.' >= ?', [Murid::BATAS_PRESTASI]),
+            'aman' => $query->whereRaw($averageSql.' >= ? and '.$averageSql.' < ?', [70, Murid::BATAS_PRESTASI]),
             'perlu-perhatian' => $query->whereRaw($averageSql.' < ?', [70]),
             default => null,
         };

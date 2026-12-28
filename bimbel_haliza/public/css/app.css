@@ -519,6 +519,8 @@ button { font: inherit; cursor: pointer; }
 .user-table td { padding: 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .user-table tbody .user-row:hover { background: #FAFDFF; }
 .user-table td strong { color: var(--navy); }
+.user-table .role-chip { display: inline-block; white-space: nowrap; }
+.user-table td:has(> .role-chip) { min-width: 7.5rem; }
 
 .status { display: inline-block; font-size: .72rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
 .status-lunas { background: var(--level-smp); color: #0B7A6B; }
@@ -534,6 +536,26 @@ button { font: inherit; cursor: pointer; }
 .btn-mini-save { background: var(--blue-dark); border-color: var(--blue-dark); color: #fff; }
 .btn-mini-save:hover { background: var(--navy); border-color: var(--navy); color: #fff; }
 .visually-hidden-form { display: none; }
+
+/* ---------- Landing page ---------- */
+.landing .navbar { position: sticky; }
+.landing .nav-user .btn { padding: 8px 16px; }
+.landing .nav-links { justify-content: center; }
+.landing .dash-hero { padding-block: clamp(32px, 5vw, 64px); }
+.landing h1 span { color: var(--yellow); }
+.landing .section { margin-top: 44px; scroll-margin-top: 160px; }
+.landing dl .level-card { background: var(--navy); color: white; border: none; }
+.landing dd { margin: 6px 0 0; font: 600 1.8rem 'Fredoka', sans-serif; color: var(--yellow); }
+@media (max-width: 480px) {
+    .landing .navbar-inner, .landing .nav-user { gap: 6px; }
+    .landing .nav-user .btn, .landing .nav-links a { padding: 10px 6px; font-size: .82rem; }
+    .landing .nav-links { justify-content: space-between; }
+    .landing .brand-text strong { font-size: 1rem; }
+}
+@media (max-width: 350px), (max-height: 450px) {
+    .landing .navbar { position: static; }
+    .landing .section { scroll-margin-top: 16px; }
+}
 
 /* ---------- Responsif ---------- */
 @media (max-width: 1100px) {

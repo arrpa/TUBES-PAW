@@ -21,8 +21,6 @@
                    class="{{ request()->routeIs('murid.rapor-saya*') ? 'active' : '' }}"
                    @if (request()->routeIs('murid.rapor-saya*')) aria-current="page" @endif>Rapor</a>
             @endif
-            <a href="{{ route('dashboard') }}#jenjang">Program</a>
-            <a href="{{ route('dashboard') }}#promo">Promo</a>
             @if (auth()->user()->role === 'pemilik')
                 <a href="{{ route('users.index') }}"
                    class="{{ request()->routeIs('users.*') ? 'active' : '' }}"

@@ -5,12 +5,26 @@ use App\Http\Controllers\KelasController;
 use App\Http\Controllers\MuridController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\UserController;
+use App\Models\Murid;
+use App\Models\NilaiMurid;
 use Illuminate\Support\Facades\Route;
-
-Route::redirect('/', '/dashboard');
 
 // Hanya untuk tamu (belum login)
 Route::middleware('guest')->group(function () {
+    Route::get('/', function () {
+        $prestasi = Murid::whereIn('id', NilaiMurid::select('murid_id')
+            ->groupBy('murid_id')->havingRaw('AVG(skor) >= ?', [Murid::BATAS_PRESTASI]))
+            ->groupBy('jenjang')->selectRaw('jenjang, COUNT(*) as jumlah')
+            ->pluck('jumlah', 'jenjang');
+
+        return view('landing', [
+            'prestasi' => $prestasi,
+            'jenjang' => Murid::JENJANG,
+            'batasPrestasi' => Murid::BATAS_PRESTASI,
+            'promos' => ['img1.png', 'img2.png', 'img3.png', 'img4.png'],
+        ]);
+    })->name('landing');
+
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
@@ -21,17 +35,7 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    Route::get('/dashboard', function () {
-        // Gambar promo diletakkan di public/img
-        $promos = [
-            ['file' => 'img1.png', 'alt' => 'Promo 1', 'title' => 'Promo 1', 'level' => 'all', 'level_label' => 'Semua Jenjang'],
-            ['file' => 'img2.png', 'alt' => 'Promo 2', 'title' => 'Promo 2', 'level' => 'all', 'level_label' => 'Semua Jenjang'],
-            ['file' => 'img3.png', 'alt' => 'Promo 3', 'title' => 'Promo 3', 'level' => 'all', 'level_label' => 'Semua Jenjang'],
-            ['file' => 'img4.png', 'alt' => 'Promo 4', 'title' => 'Promo 4', 'level' => 'all', 'level_label' => 'Semua Jenjang'],
-        ];
-
-        return view('dashboard', ['promos' => $promos]);
-    })->name('dashboard');
+    Route::get('/dashboard', [ScheduleController::class, 'dashboard'])->name('dashboard');
 
     // Rapor murid hanya ditautkan dari akun yang sedang login.
     Route::middleware('role:murid')->group(function () {
@@ -40,6 +44,7 @@ Route::middleware('auth')->group(function () {
     });
 
     // Data pengguna: akses dibatasi pemilik di dalam UserController.
+    Route::get('/users/{user}/bukti', [UserController::class, 'bukti'])->name('users.bukti');
     Route::resource('users', UserController::class)->only(['index', 'store', 'update', 'destroy']);
 
     // Pengelolaan murid dan penilaian hanya untuk guru dan pemilik.
