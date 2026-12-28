@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Murid;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -24,6 +25,24 @@ class UserController extends Controller
         return $role === 'murid' && $status === 'lunas' ? 'lunas' : 'belum_lunas';
     }
 
+    /**
+     * Simpan/perbarui profil murid (jenjang) mengikuti akunnya.
+     * Profil hanya berlaku untuk peran murid; peran lain profilnya dihapus.
+     */
+    private function syncMuridProfile(User $user, string $role, ?string $jenjang): void
+    {
+        if ($role !== 'murid') {
+            $user->murid()->delete();
+
+            return;
+        }
+
+        $user->murid()->updateOrCreate([], [
+            'nama' => $user->name,
+            'jenjang' => $jenjang ?: 'paud',
+        ]);
+    }
+
     public function index()
     {
         $this->authorizeOwner();
@@ -32,12 +51,16 @@ class UserController extends Controller
         // Diurutkan lewat collection supaya jalan di MySQL maupun SQLite.
         $order = ['pemilik' => 0, 'guru' => 1, 'murid' => 2];
 
-        $users = User::orderBy('name')
+        $users = User::with('murid')
+            ->orderBy('name')
             ->get()
             ->sortBy(fn (User $user) => $order[$user->role] ?? 3)
             ->values();
 
-        return view('users.index', compact('users'));
+        return view('users.index', [
+            'users' => $users,
+            'jenjangOptions' => Murid::JENJANG,
+        ]);
     }
 
     public function store(Request $request)
@@ -50,10 +73,11 @@ class UserController extends Controller
             'email' => 'required|email|unique:users,email',
             'role' => 'required|in:pemilik,guru,murid',
             'status_pembayaran' => 'nullable|in:belum_lunas,lunas',
+            'jenjang' => 'required_if:role,murid|nullable|in:paud,sd,smp',
             'password' => 'required|string|min:6',
         ]);
 
-        User::create([
+        $user = User::create([
             'name' => $validated['name'],
             'username' => $validated['username'],
             'email' => $validated['email'],
@@ -61,6 +85,8 @@ class UserController extends Controller
             'status_pembayaran' => $this->statusFor($validated['role'], $validated['status_pembayaran'] ?? null),
             'password' => Hash::make($validated['password']),
         ]);
+
+        $this->syncMuridProfile($user, $validated['role'], $validated['jenjang'] ?? null);
 
         return redirect()->route('users.index')->with('success', 'Pengguna berhasil ditambahkan.');
     }
@@ -75,6 +101,7 @@ class UserController extends Controller
             'email' => 'required|email|unique:users,email,' . $user->id,
             'role' => 'required|in:pemilik,guru,murid',
             'status_pembayaran' => 'nullable|in:belum_lunas,lunas',
+            'jenjang' => 'required_if:role,murid|nullable|in:paud,sd,smp',
             'password' => 'nullable|string|min:6',
         ]);
 
@@ -98,6 +125,8 @@ class UserController extends Controller
 
         $user->update($data);
 
+        $this->syncMuridProfile($user, $validated['role'], $validated['jenjang'] ?? null);
+
         return redirect()->route('users.index')->with('success', 'Data pengguna berhasil diperbarui.');
     }
 
@@ -109,6 +138,7 @@ class UserController extends Controller
             return redirect()->route('users.index')->with('error', 'Akun yang sedang login tidak bisa dihapus.');
         }
 
+        $user->murid()->delete();
         $user->delete();
 
         return redirect()->route('users.index')->with('success', 'Pengguna berhasil dihapus.');

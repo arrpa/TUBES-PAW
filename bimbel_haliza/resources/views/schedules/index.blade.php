@@ -15,9 +15,43 @@
             </div>
 
             @if (auth()->user()->canManageSchedules())
-                <a href="{{ route('schedules.create') }}" class="btn btn-primary">+ Tambah jadwal</a>
+                <a href="{{ route('schedules.create') }}" class="btn btn-primary">Tambah jadwal</a>
             @endif
         </div>
+
+        @if ($highlight)
+            @php($next = $highlight['schedule'])
+            <section class="next-class" aria-label="Jadwal terdekat">
+                <div class="next-class-head">
+                    <span class="next-class-label">{{ $highlight['label'] }}</span>
+                    <span class="next-class-hint">Jadwal terdekat</span>
+                </div>
+
+                <div class="next-class-body">
+                    <div class="next-class-time">
+                        <strong>{{ $next->start_label }}</strong>
+                        <span>s.d. {{ $next->end_label }}</span>
+                    </div>
+
+                    <div class="next-class-info">
+                        <h2>{{ $next->subject }}</h2>
+                        <div class="schedule-meta">
+                            <span class="chip chip-{{ $next->level }}">{{ $next->level_label }}</span>
+                            <span class="next-class-day">{{ $next->day_label }}</span>
+                            @if ($next->teacher)
+                                <span>Guru: {{ $next->teacher }}</span>
+                            @endif
+                            @if ($next->room)
+                                <span>Ruang: {{ $next->room }}</span>
+                            @endif
+                        </div>
+                        @if ($next->note)
+                            <p class="schedule-note">{{ $next->note }}</p>
+                        @endif
+                    </div>
+                </div>
+            </section>
+        @endif
 
         @if (session('status'))
             <div class="flash" role="status">{{ session('status') }}</div>
@@ -99,7 +133,6 @@
     @if (auth()->user()->canManageSchedules())
         <dialog id="deleteDialog" class="confirm-dialog" aria-labelledby="deleteDialogTitle">
             <div class="confirm-body">
-                <span class="confirm-icon" aria-hidden="true">!</span>
                 <h2 id="deleteDialogTitle">Hapus mata pelajaran ini?</h2>
                 <p>
                     Jadwal <strong id="deleteDialogSubject"></strong>

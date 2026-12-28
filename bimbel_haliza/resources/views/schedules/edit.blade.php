@@ -9,7 +9,7 @@
     <main class="page">
         <div class="page-head">
             <div>
-                <a href="{{ route('schedules.index') }}" class="back-link">&larr; Kembali ke jadwal</a>
+                <a href="{{ route('schedules.index') }}" class="back-link">Kembali ke jadwal</a>
                 <h1>Edit Jadwal</h1>
                 <p>Perbarui jadwal {{ $schedule->subject }} ({{ $schedule->day_label }}).</p>
             </div>

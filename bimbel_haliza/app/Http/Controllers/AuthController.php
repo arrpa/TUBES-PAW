@@ -77,6 +77,14 @@ class AuthController extends Controller
             'role' => $roleToken->role,
         ]);
 
+        // Murid baru memakai jenjang default "PAUD" sampai diubah pemilik.
+        if ($user->role === 'murid') {
+            $user->murid()->create([
+                'nama' => $user->name,
+                'jenjang' => 'paud',
+            ]);
+        }
+
         Auth::login($user);
         $request->session()->regenerate();
 

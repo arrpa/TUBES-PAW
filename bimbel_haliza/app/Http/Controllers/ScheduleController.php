@@ -30,6 +30,7 @@ class ScheduleController extends Controller
             'grouped' => $grouped,
             'days' => Schedule::DAYS,
             'levels' => Schedule::LEVELS,
+            'highlight' => Schedule::nearestHighlight(),
         ]);
     }
 
