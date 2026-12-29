@@ -24,20 +24,29 @@ class PembayaranTest extends TestCase
             'password' => 'contoh123', 'password_confirmation' => 'contoh123',
             'role' => 'pemilik', 'status_pembayaran' => 'lunas',
         ];
-        $this->post('/register', $data)->assertSessionHasErrors('bukti_pembayaran');
+        $this->post('/register', $data)->assertSessionHasErrors(['jenjang', 'bukti_pembayaran']);
+        $this->post('/register', $data + ['jenjang' => 'sma'])->assertSessionHasErrors('jenjang');
+        $data['jenjang'] = 'sd';
         foreach ([UploadedFile::fake()->create('file.pdf', 5, 'application/pdf'), UploadedFile::fake()->image('besar.jpg')->size(2049)] as $invalid) {
             $this->post('/register', $data + ['bukti_pembayaran' => $invalid])->assertSessionHasErrors('bukti_pembayaran');
         }
         $this->assertDatabaseCount('users', 0);
         $this->post('/register', $data + ['bukti_pembayaran' => UploadedFile::fake()->image('bukti.png')])
-            ->assertRedirect(route('dashboard'));
+            ->assertRedirect(route('register'))->assertSessionHas('registration_pending');
+        $this->get('/register')->assertSee('Menunggu verifikasi')->assertSee('Kembali ke halaman utama');
+        $this->get('/register')->assertDontSee('Pendaftaran berhasil!');
         $user = User::sole();
-        $this->assertAuthenticatedAs($user);
+        $this->assertGuest();
+        $this->assertSame('sd', $user->murid->jenjang);
+        $credentials = ['username' => $user->username, 'password' => $data['password']];
+        $this->from('/login')->post('/login', $credentials)->assertSessionHasErrors('login');
+        $this->get('/login')->assertSee('masih menunggu verifikasi');
+        $this->assertGuest();
         $this->assertTrue($user->isMurid());
         $this->assertSame('belum_lunas', $user->status_pembayaran);
         Storage::disk('local')->assertExists($user->bukti_pembayaran);
         $url = route('users.update', $user);
-        $edit = $user->only('name', 'username', 'email', 'role') + ['jenjang' => 'paud'];
+        $edit = $user->only('name', 'username', 'email', 'role') + ['jenjang' => 'sd'];
         foreach ([$user, User::factory()->create(['role' => 'guru'])] as $other) {
             $this->actingAs($other)->get(route('users.bukti', $user))->assertForbidden();
             $this->put($url, $edit + ['status_pembayaran' => 'lunas'])->assertForbidden();
@@ -50,6 +59,13 @@ class PembayaranTest extends TestCase
         foreach (['lunas', 'belum_lunas'] as $status) {
             $this->put($url, $edit + ['status_pembayaran' => $status])->assertRedirect(route('users.index'));
             $this->assertSame($status, $user->fresh()->status_pembayaran);
+            if ($status === 'lunas') {
+                $this->post('/logout');
+                $this->post('/login', $credentials)->assertRedirect(route('dashboard'));
+                $this->assertAuthenticatedAs($user);
+                $this->post('/logout');
+                $this->actingAs($owner);
+            }
         }
         $this->delete(route('users.destroy', $user))->assertRedirect(route('users.index'));
         Storage::disk('local')->assertMissing($user->bukti_pembayaran);

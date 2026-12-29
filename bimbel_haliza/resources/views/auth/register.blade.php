@@ -51,6 +51,17 @@
                 </div>
 
                 <div class="field">
+                    <label for="jenjang">Jenjang pendidikan</label>
+                    <select id="jenjang" name="jenjang" class="ctrl" required>
+                        <option value="">Pilih jenjang</option>
+                        @foreach ($jenjangOptions as $key => $label)
+                            <option value="{{ $key }}" @selected(old('jenjang') === $key)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    @error('jenjang') <p class="field-error">{{ $message }}</p> @enderror
+                </div>
+
+                <div class="field">
                     <label for="password">Password</label>
                     <input id="password" name="password" type="password"
                         autocomplete="new-password" required>
@@ -78,4 +89,22 @@
         </div>
     </main>
 </div>
+@if (session('registration_pending'))
+    <dialog id="registration-pending" aria-labelledby="pending-title" aria-describedby="pending-copy" open>
+        <span class="role-chip role-pemilik">Menunggu verifikasi</span>
+        <h2 id="pending-title">Pendaftaran berhasil!</h2>
+        <p id="pending-copy">Bukti pembayaranmu sudah kami terima. Tunggu sampai pemilik bimbel memverifikasi pembayaranmu. Setelah itu, pilih <strong>Masuk</strong> di halaman utama.</p>
+        <a href="{{ route('landing') }}" class="btn btn-primary btn-block" autofocus>Kembali ke halaman utama</a>
+    </dialog>
+    @push('scripts')
+        <script>
+            const pending = document.getElementById('registration-pending');
+            if (pending.showModal) {
+                pending.close();
+                pending.showModal();
+                pending.addEventListener('cancel', () => location.assign(pending.querySelector('a').href));
+            }
+        </script>
+    @endpush
+@endif
 @endsection

@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Murid;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AuthController extends Controller
@@ -27,10 +29,19 @@ class AuthController extends Controller
             'password.required' => 'Password wajib diisi.',
         ]);
 
-        if (! Auth::attempt($credentials)) {
+        $pending = false;
+        $authenticated = Auth::attemptWhen($credentials, function (User $user) use (&$pending) {
+            $pending = $user->isMurid() && $user->bukti_pembayaran && $user->status_pembayaran !== 'lunas';
+
+            return ! $pending;
+        });
+
+        if (! $authenticated) {
             return back()
                 ->withInput($request->only('username'))
-                ->withErrors(['login' => 'Username atau password salah.']);
+                ->withErrors(['login' => $pending
+                    ? 'Pembayaranmu masih menunggu verifikasi pemilik bimbel. Silakan masuk lagi setelah disetujui.'
+                    : 'Username atau password salah.']);
         }
 
         $request->session()->regenerate();
@@ -40,7 +51,7 @@ class AuthController extends Controller
 
     public function showRegister(): View
     {
-        return view('auth.register');
+        return view('auth.register', ['jenjangOptions' => Murid::JENJANG]);
     }
 
     public function register(Request $request): RedirectResponse
@@ -49,6 +60,7 @@ class AuthController extends Controller
             'name' => ['required', 'string', 'max:100'],
             'username' => ['required', 'string', 'alpha_dash', 'min:4', 'max:30', 'unique:users,username'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'jenjang' => ['required', 'string', Rule::in(array_keys(Murid::JENJANG))],
             'password' => ['required', 'string', 'min:6', 'confirmed'],
             'bukti_pembayaran' => ['bail', 'required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ], [
@@ -60,6 +72,8 @@ class AuthController extends Controller
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
             'email.unique' => 'Email sudah terdaftar.',
+            'jenjang.required' => 'Pilih jenjang pendidikanmu.',
+            'jenjang.in' => 'Jenjang yang dipilih tidak tersedia.',
             'password.required' => 'Password wajib diisi.',
             'password.min' => 'Password minimal 6 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak sama.',
@@ -72,12 +86,12 @@ class AuthController extends Controller
 
         $path = $data['bukti_pembayaran']->store('bukti-pembayaran', 'local');
         if (! $path) {
-            return back()->withInput($request->only('name', 'username', 'email'))
+            return back()->withInput($request->only('name', 'username', 'email', 'jenjang'))
                 ->withErrors(['bukti_pembayaran' => 'Gambar gagal disimpan. Silakan coba lagi.']);
         }
 
         try {
-            $user = DB::transaction(function () use ($data, $path) {
+            DB::transaction(function () use ($data, $path) {
                 $user = User::create([
                     'name' => $data['name'],
                     'username' => $data['username'],
@@ -87,19 +101,14 @@ class AuthController extends Controller
                     'status_pembayaran' => 'belum_lunas',
                     'bukti_pembayaran' => $path,
                 ]);
-                $user->murid()->create(['nama' => $user->name, 'jenjang' => 'paud']);
-
-                return $user;
+                $user->murid()->create(['nama' => $user->name, 'jenjang' => $data['jenjang']]);
             });
         } catch (\Throwable $error) {
             Storage::disk('local')->delete($path);
             throw $error;
         }
 
-        Auth::login($user);
-        $request->session()->regenerate();
-
-        return redirect()->route('dashboard');
+        return redirect()->route('register')->with('registration_pending', true);
     }
 
     public function logout(Request $request): RedirectResponse

@@ -90,6 +90,16 @@ button { font: inherit; cursor: pointer; }
 .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
 .btn-danger:hover { background: #A61E1E; border-color: #A61E1E; }
 
+#registration-pending {
+    position: fixed; inset: 0; margin: auto; z-index: 20;
+    width: min(420px, 92vw); max-height: 90vh; overflow: auto;
+    border: none; border-radius: var(--radius-lg); padding: 32px 26px;
+    text-align: center; color: var(--ink); box-shadow: 0 16px 60px #11325e33;
+}
+#registration-pending::backdrop { background: rgba(17, 50, 94, .62); }
+#registration-pending h2 { margin: 18px 0 10px; }
+#registration-pending p { margin-bottom: 24px; color: var(--muted); }
+
 /* ---------- Formulir ---------- */
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .field label { font-weight: 700; font-size: .9rem; color: var(--ink); }
