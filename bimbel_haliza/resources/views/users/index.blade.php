@@ -217,14 +217,50 @@
             </div>
         </section>
     </main>
+    <dialog id="edit-validation" aria-labelledby="validation-title" aria-describedby="validation-errors">
+        <h2 id="validation-title">Periksa data pengguna</h2>
+        <ul id="validation-errors"></ul>
+        <form method="dialog">
+            <button class="btn btn-primary btn-block" autofocus>Perbaiki</button>
+        </form>
+    </dialog>
 @endsection
 
 @push('scripts')
 <script>
+const validationDialog = document.getElementById('edit-validation');
+const errorList = document.getElementById('validation-errors');
+
+function showEditErrors(form, errors) {
+    errorList.replaceChildren();
+    let firstInvalid;
+    for (const [field, messages] of Object.entries(errors)) {
+        const input = form.elements.namedItem(field);
+        if (input) {
+            input.setAttribute('aria-invalid', 'true');
+            firstInvalid ??= input;
+        }
+        for (const message of messages) {
+            const item = document.createElement('li');
+            item.textContent = message;
+            errorList.append(item);
+        }
+    }
+    validationDialog.querySelector('button').textContent = firstInvalid ? 'Perbaiki' : 'Tutup';
+    validationDialog.onclose = () => firstInvalid?.focus();
+    validationDialog.showModal();
+}
+
 document.querySelectorAll('[data-edit-user]').forEach(button => {
     const row = document.getElementById(button.getAttribute('aria-controls'));
     const form = row.querySelector('form');
+    const save = form.querySelector('[type="submit"]');
+    const cancel = form.querySelector('[data-cancel-edit]');
+    function clearErrors() {
+        form.querySelectorAll('[aria-invalid]').forEach(input => input.removeAttribute('aria-invalid'));
+    }
     function closeEditor() {
+        clearErrors();
         form.reset();
         row.style.display = 'none';
         button.setAttribute('aria-expanded', 'false');
@@ -236,7 +272,43 @@ document.querySelectorAll('[data-edit-user]').forEach(button => {
         button.setAttribute('aria-expanded', 'true');
         form.elements.namedItem('name').focus();
     });
-    form.querySelector('[data-cancel-edit]').addEventListener('click', closeEditor);
+    cancel.addEventListener('click', closeEditor);
+    if (!validationDialog.showModal) return;
+
+    // Laravel memeriksa semua kolom sekaligus, termasuk duplikasi username dan email.
+    form.noValidate = true;
+    form.addEventListener('input', event => event.target.removeAttribute('aria-invalid'));
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (save.disabled) return;
+        clearErrors();
+        const data = new FormData(form);
+        const controls = [...document.querySelectorAll('.user-table :enabled:not(option)')];
+        controls.forEach(control => control.disabled = true);
+        save.textContent = 'Menyimpan…';
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST', body: data, headers: { Accept: 'application/json' },
+            });
+            if (response.status === 401 || response.status === 419) {
+                showEditErrors(form, { session: ['Sesi berakhir. Muat ulang halaman dan masuk kembali.'] });
+                return;
+            }
+            const result = await response.json();
+            if (response.status === 422 && result.errors) {
+                showEditErrors(form, result.errors);
+            } else if (response.ok && result.saved) {
+                location.assign(@json(route('users.index')));
+            } else {
+                showEditErrors(form, { server: ['Data gagal disimpan. Periksa hak akses atau coba lagi.'] });
+            }
+        } catch {
+            showEditErrors(form, { network: ['Penyimpanan belum dapat dikonfirmasi. Periksa koneksi dan muat ulang halaman.'] });
+        } finally {
+            controls.forEach(control => control.disabled = false);
+            save.textContent = 'Simpan';
+        }
+    });
 });
 </script>
 @endpush

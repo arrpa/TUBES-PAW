@@ -81,6 +81,23 @@ class UserJenjangTest extends TestCase
             ->assertSee('Sekolah Dasar');
     }
 
+    public function test_popup_edit_reports_errors_and_accepts_corrections(): void
+    {
+        $owner = $this->pemilik();
+        $student = User::factory()->create(['role' => 'murid']);
+        $url = route('users.update', $student);
+        $this->actingAs($owner)->get('/users')->assertSee('id="edit-validation"', false);
+        $this->putJson($url, $this->muridPayload([
+            'name' => '', 'username' => $owner->username, 'email' => $owner->email,
+            'jenjang' => '', 'password' => 'abc',
+        ]))->assertUnprocessable()
+            ->assertJsonValidationErrors(['name', 'username', 'email', 'jenjang', 'password'])
+            ->assertJsonPath('errors.email.0', 'Email sudah digunakan oleh akun lain.');
+        $this->assertSame($student->name, $student->fresh()->name);
+        $this->putJson($url, $this->muridPayload())->assertOk()->assertJson(['saved' => true]);
+        $this->assertSame('Murid Baru', $student->fresh()->name);
+    }
+
     public function test_dashboard_murid_menampilkan_jenjangnya(): void
     {
         $murid = User::factory()->create(['role' => 'murid', 'name' => 'Anak SMP']);

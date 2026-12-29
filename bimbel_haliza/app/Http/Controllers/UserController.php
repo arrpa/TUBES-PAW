@@ -112,18 +112,29 @@ class UserController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'username' => 'required|string|max:255|unique:users,username,' . $user->id,
-            'email' => 'required|email|unique:users,email,' . $user->id,
-            'role' => 'required|in:pemilik,guru,murid',
+            'email' => 'required|email|max:255|unique:users,email,' . $user->id,
+            'role' => $user->is($request->user()) ? 'required|in:pemilik' : 'required|in:pemilik,guru,murid',
             'status_pembayaran' => 'nullable|in:belum_lunas,lunas',
             'jenjang' => 'required_if:role,murid|nullable|in:paud,sd,smp',
             'password' => 'nullable|string|min:6',
+        ], [
+            'required' => ':attribute wajib diisi.',
+            'string' => ':attribute harus berupa teks.',
+            'max.string' => ':attribute maksimal :max karakter.',
+            'username.unique' => 'Username sudah digunakan oleh akun lain.',
+            'email.unique' => 'Email sudah digunakan oleh akun lain.',
+            'email.email' => 'Masukkan alamat email yang valid.',
+            'password.min' => 'Password baru minimal 6 karakter.',
+            'jenjang.required_if' => 'Pilih jenjang pendidikan untuk murid.',
+            'jenjang.in' => 'Pilih jenjang pendidikan yang tersedia.',
+            'status_pembayaran.in' => 'Pilih status pembayaran yang tersedia.',
+            'role.in' => $user->is($request->user())
+                ? 'Peran akun yang sedang login tidak bisa diubah.'
+                : 'Pilih peran yang tersedia.',
+        ], [
+            'name' => 'Nama', 'username' => 'Username', 'email' => 'Email',
+            'role' => 'Peran', 'password' => 'Password baru',
         ]);
-
-        // Pemilik tidak boleh menurunkan perannya sendiri, supaya tidak terkunci dari halaman ini.
-        if ($user->id === auth()->id() && $validated['role'] !== 'pemilik') {
-            return redirect()->route('users.index')
-                ->with('error', 'Peran akun yang sedang login tidak bisa diubah.');
-        }
 
         $data = [
             'name' => $validated['name'],
@@ -141,7 +152,14 @@ class UserController extends Controller
 
         $this->syncMuridProfile($user, $validated['role'], $validated['jenjang'] ?? null);
 
-        return redirect()->route('users.index')->with('success', 'Data pengguna berhasil diperbarui.');
+        $message = 'Data pengguna berhasil diperbarui.';
+        if ($request->expectsJson()) {
+            $request->session()->flash('success', $message);
+
+            return response()->json(['saved' => true]);
+        }
+
+        return redirect()->route('users.index')->with('success', $message);
     }
 
     public function destroy(User $user)
