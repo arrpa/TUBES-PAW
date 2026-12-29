@@ -151,7 +151,8 @@
                                     <div class="row-edit">
                                         <strong>Ubah data {{ $user->name }}</strong>
 
-                                        <form id="edit-{{ $user->id }}" action="{{ route('users.update', $user) }}" method="POST">
+                                        <form id="edit-{{ $user->id }}" action="{{ route('users.update', $user) }}" method="POST"
+                                              data-user-name="{{ $user->name }}" data-payment="{{ $user->status_pembayaran }}">
                                             @csrf
                                             @method('PUT')
                                             <div class="edit-grid">
@@ -224,12 +225,34 @@
             <button class="btn btn-primary btn-block" autofocus>Perbaiki</button>
         </form>
     </dialog>
+    <dialog id="payment-dialog" aria-labelledby="payment-title" aria-describedby="payment-message">
+        <h2 id="payment-title"></h2>
+        <p id="payment-message"></p>
+        <form method="dialog">
+            <button type="submit" value="cancel" class="btn btn-outline" autofocus>Batal</button>
+            <button type="submit" value="accept" class="btn btn-primary">Ya, simpan</button>
+        </form>
+    </dialog>
 @endsection
 
 @push('scripts')
 <script>
 const validationDialog = document.getElementById('edit-validation');
 const errorList = document.getElementById('validation-errors');
+const paymentDialog = document.getElementById('payment-dialog');
+
+function paymentNotice(message, saved = false) {
+    document.getElementById('payment-title').textContent = saved
+        ? 'Status pembayaran berhasil diubah' : 'Konfirmasi pembayaran';
+    document.getElementById('payment-message').textContent = message;
+    paymentDialog.querySelector('[value="cancel"]').hidden = saved;
+    paymentDialog.querySelector('[value="accept"]').textContent = saved ? 'Selesai' : 'Ya, simpan';
+    paymentDialog.returnValue = 'cancel';
+    return new Promise(resolve => {
+        paymentDialog.addEventListener('close', () => resolve(paymentDialog.returnValue === 'accept'), { once: true });
+        paymentDialog.showModal();
+    });
+}
 
 function showEditErrors(form, errors) {
     errorList.replaceChildren();
@@ -283,6 +306,18 @@ document.querySelectorAll('[data-edit-user]').forEach(button => {
         if (save.disabled) return;
         clearErrors();
         const data = new FormData(form);
+        const status = form.elements.namedItem('status_pembayaran');
+        const paymentChanged = status && data.get('role') === 'murid' && status.value !== form.dataset.payment;
+        const student = form.dataset.userName;
+        const label = status?.selectedOptions[0]?.textContent;
+        if (paymentChanged) {
+            const previous = form.dataset.payment === 'lunas' ? 'Lunas' : 'Belum lunas';
+            const confirmed = await paymentNotice(`Ubah status pembayaran ${student} dari “${previous}” menjadi “${label}”? Perubahan lain pada formulir ini juga akan disimpan.`);
+            if (!confirmed) {
+                status.focus();
+                return;
+            }
+        }
         const controls = [...document.querySelectorAll('.user-table :enabled:not(option)')];
         controls.forEach(control => control.disabled = true);
         save.textContent = 'Menyimpan…';
@@ -298,6 +333,9 @@ document.querySelectorAll('[data-edit-user]').forEach(button => {
             if (response.status === 422 && result.errors) {
                 showEditErrors(form, result.errors);
             } else if (response.ok && result.saved) {
+                if (paymentChanged) {
+                    await paymentNotice(`Status pembayaran ${student} sekarang “${label}”.`, true);
+                }
                 location.assign(@json(route('users.index')));
             } else {
                 showEditErrors(form, { server: ['Data gagal disimpan. Periksa hak akses atau coba lagi.'] });

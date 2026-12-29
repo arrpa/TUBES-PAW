@@ -90,13 +90,16 @@ button { font: inherit; cursor: pointer; }
 .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
 .btn-danger:hover { background: #A61E1E; border-color: #A61E1E; }
 
-#registration-pending, #edit-validation {
+#registration-pending, #edit-validation, #payment-dialog {
     position: fixed; inset: 0; margin: auto; z-index: 20;
     width: min(420px, 92vw); max-height: 90vh; overflow: auto;
     border: none; border-radius: var(--radius-lg); padding: 32px 26px;
     text-align: center; color: var(--ink); box-shadow: 0 16px 60px #11325e33;
 }
-#registration-pending::backdrop, #edit-validation::backdrop { background: rgba(17, 50, 94, .62); }
+#registration-pending::backdrop, #edit-validation::backdrop, #payment-dialog::backdrop { background: rgba(17, 50, 94, .62); }
+#payment-message { margin: 16px 0 24px; color: var(--muted); }
+#payment-dialog form { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+#payment-dialog [hidden] { display: none; }
 #validation-errors { text-align: left; padding-left: 20px; margin: 18px 0 24px; }
 #validation-errors li + li { margin-top: 8px; }
 #validation-errors li::marker { color: var(--danger); }
